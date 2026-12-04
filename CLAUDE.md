@@ -229,7 +229,9 @@ The split of `src/` and the test files was settled in `docs/architecture.md`, ap
 
 ## Notes for the delivery write-up
 
-These are why D-17 exists. Use them in `docs/delivery-notes.md` (phase 7) and the README.
+Use these in `docs/delivery-notes.md` (phase 7) and the README.
+
+### Why exact maths (D-17)
 
 - **Method (2026-12-04).** A throwaway script, which the user chose not to keep in the repo:
   - It generated 300,000 random valid input sets of each kind from a fixed seed.
@@ -251,6 +253,24 @@ These are why D-17 exists. Use them in `docs/delivery-notes.md` (phase 7) and th
   - W-4 has an exact ROI of 91.25%, which floating-point maths displays as 91.2% instead of 91.3%.
   - W-5 has an exact payback of 0.65 months, which floating-point maths displays as 0.6 instead of 0.7.
 - **Cross-check.** The worked examples' expected values were confirmed by two separate exact implementations: JavaScript BigInt and Python's `fractions` module.
+
+### Evidence that the tests catch real bugs (phase 4)
+
+The user's view, from the phase 4 review: this is the best proof that the tests mean something.
+
+- **Tests failed before the code existed.** Each test file was first run against a stub module whose functions throw. Every test failed, apart from three in `random-comparison.test.js` that check only the reference calculation and the input generator.
+- **Planted bugs (2026-12-04).**
+  - Method: `src/`, `tests/`, `docs/` and `package.json` were copied to a throwaway folder outside the repo. One line of `src/exact.js` was changed per bug, and the full suite was run. The copy was then deleted.
+  - Results:
+
+    | Planted bug | Tests that failed | Random comparison (20,000 cases) |
+    |---|---|---|
+    | None (the real code) | 0 of 145 | 0 mismatches |
+    | A: wrong rounding of negative values. Halves went toward zero instead of away from it, and some small negative values were also misrounded | 9 of 145, including the AC-05 tests for a negative half cent and a negative ROI of exactly -0.05%, and W-12 | 1,492 mismatches |
+    | B: the W-8 trap. The payback note was driven by "cost is more than benefit" alone, so a program with no benefit got the note | 4 of 145, including both tests named for the W-8 trap | 3,314 mismatches, exactly the cases with 0 hours saved |
+
+  - Before writing `docs/delivery-notes.md`, repeat this check on the final code, so the numbers match what's delivered.
+- **Node versions.** The 145 tests passed on Node 22.23.5 and Node 24.2.0. The user also ran them on Node 22 from the terminal.
 
 ## Backlog (agreed to be out of scope for now)
 
