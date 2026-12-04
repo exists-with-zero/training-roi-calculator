@@ -141,16 +141,15 @@ The formulas are used exactly as given, and the app lists these assumptions next
 
 ## Transcript
 
-`/export` wasn't available in the Claude Code desktop app for this session, so the transcript comes from the raw session log that Claude Code keeps in `~/.claude/projects/`:
+`/export` wasn't available in the Claude Code desktop app for this session, so the transcript is made from the raw session log that Claude Code keeps in `~/.claude/projects/`.
 
-- `transcripts/session-01.jsonl` is that raw log, copied unchanged.
-- `transcripts/session-01.md` is generated from it by `scripts/transcript-to-md.js`, with no edits. It has every prompt exactly as typed and every reply, in order, with times in UTC, and shows each tool call by name and input. Tool results and Claude's internal reasoning are only in the raw log.
-- `transcripts/subagents/` holds the logs of the two QA agents that wrote `tests/acceptance/`, copied unchanged.
+- `transcripts/session-01.md` is generated from that raw log by `scripts/transcript-to-md.js`, with no edits. It has every prompt exactly as typed and every reply, in order, with times in UTC, and shows each tool call by name and input. Tool results and Claude's internal reasoning are only in the raw log.
+- Only `transcripts/session-01.md` is in this repository. The raw session log and the logs of the two QA agents that wrote `tests/acceptance/` contain local folder names, including a client's name, so they aren't. I'm sharing them privately, through a Google Drive link in my email.
 
-To generate the Markdown version again:
+To generate the Markdown version from the raw log:
 
 ```bash
-node scripts/transcript-to-md.js transcripts/session-01.jsonl transcripts/session-01.md
+node scripts/transcript-to-md.js path/to/session-01.jsonl transcripts/session-01.md
 ```
 
 ## Repository layout

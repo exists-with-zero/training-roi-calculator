@@ -118,6 +118,13 @@ The planted-bug check above was repeated after these fixes. The same tests faile
 - **A tiny loss can show as zero.** W-12's ROI is -0.001% and shows as 0.0%. The warning, the -0.50 net benefit and the payback note still show the loss.
 - **On GitHub Pages, the security policy is weaker.** The local server sends the full policy as a header. Pages can't send custom headers, so there the policy comes from the page's own meta tag. A meta tag can't include the rule that stops other sites from showing the page in a frame.
 
+## Transcript
+
+`/export` wasn't available in the Claude Code desktop app for this session, so the transcript is made from the raw session log that Claude Code keeps in `~/.claude/projects/`.
+
+- `transcripts/session-01.md` is generated from it by `scripts/transcript-to-md.js`, with no edits: every prompt exactly as typed and every reply, in order, with times in UTC, and each tool call by name and input. Tool results and Claude's internal reasoning are only in the raw log.
+- Only `transcripts/session-01.md` is in the repository. The raw session log and the logs of the two QA agents contain local folder names, including a client's name, so they aren't. I'm sharing them privately, through a Google Drive link in my email.
+
 ## What I'd build next
 
 1. Test with a few real L&D managers and finance approvers.

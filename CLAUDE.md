@@ -13,7 +13,7 @@ The user is a Program Delivery Manager completing this as a take-home assignment
 - Work in phases. At the end of each phase, summarize what was done and stop until the user says to continue.
 - Commit on `feat/training-roi-calculator` at the end of each phase, and again for changes made after a review. From phase 7, `main` is kept level with the feature branch, with Ahmad's go-ahead, so reviewers see the finished work.
 - Push every commit to `origin` straight after making it: the private GitHub repo `exists-with-zero/training-roi-calculator`, over SSH. Push the feature branch, and from phase 7 `main` too. The working folder is temporary, so the remote is the backup. (The user's rule since the phase 4 review. Until phase 7 it was the feature branch only.)
-- Never write anything in `transcripts/`. Ahmad copies the session logs there (D-46).
+- Never write anything in `transcripts/`. Ahmad puts the session transcript there (D-46).
 - Keep the app small. Anything not covered in this file is out of scope: add it to the backlog below and mention it, but don't build it.
 
 ### Phases
@@ -52,7 +52,7 @@ The user is a Program Delivery Manager completing this as a take-home assignment
      - Assumptions: the calculation's (A-1 to A-6), and how open questions in the brief were settled. The brief: "make a reasonable assumption and write it down in the README".
      - One line saying the repository root is the `ahmad-mujtaba-calculator` package the brief describes, so the layout matches even though the repo's name differs.
      - The live URL, added in phase 7.
-     - The transcript: what's in `transcripts/` and how it was made (D-46), added at Ahmad's request after the final code review.
+     - The transcript: how `transcripts/session-01.md` was made, and where the raw logs are (D-46), added at Ahmad's request after the final code review.
 7. **Delivery:** `docs/delivery-notes.md` and a final review pack. The brief's packaging rules (phase 6 brief check):
    - The package is `firstname-lastname-calculator/`, with `README.md`, `src/`, `docs/app-roles.md`, `docs/jobs-to-be-done.md`, `docs/user-stories.md` and `transcripts/session-01.md`. The repository root is that package. The repo keeps its name, `training-roi-calculator`. Ahmad decided not to rename it, and the README says so in one line.
    - The brief wants a link "open to anyone who has the link", so the repo goes public. Reviewers see its default branch, so merging into `main` comes up here, and only with Ahmad's go-ahead.
@@ -62,7 +62,7 @@ The user is a Program Delivery Manager completing this as a take-home assignment
      - A summary "does not count as the transcript".
      - "Send the transcript of every session."
    - This session was condensed several times. The raw log under `~/.claude/projects/` still starts at the first message, and the brief names that place, so the transcript is made from it (D-46).
-   - The email is Ahmad's. It includes the link, the live URL if there is one, the AI tools and models, and roughly how long it took.
+   - The email is Ahmad's. It includes the link, the live URL if there is one, the AI tools and models, roughly how long it took, and the Google Drive link to the raw logs (D-46).
 
 ## Constraints
 
@@ -244,14 +244,13 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   - Both use only GitHub's own actions, not npm packages, so the no-dependencies rule still holds.
   - The live URL is https://exists-with-zero.github.io/training-roi-calculator/. Ahmad made the repository public, set `main` as the default branch and turned on Pages, and W-1 works there (2026-12-05).
   - On Pages the Content-Security-Policy comes only from the meta tag, so `frame-ancestors` doesn't apply there (D-40). The delivery notes say so.
-- **D-46 The transcript is made from the raw session log.** (Phase 7, after the final code review.)
+- **D-46 The transcript is made from the raw session log, and only the Markdown version is in the repository.** (Phase 7, after the final code review.)
   - `/export` wasn't available in the Claude Code desktop app for this session, so:
-    - `transcripts/session-01.jsonl` is the raw log, copied unchanged from `~/.claude/projects/`.
-    - `transcripts/session-01.md` is made from it by `scripts/transcript-to-md.js`, with no edits. It has every typed prompt exactly as typed and every reply, in order, with times in UTC. Tool calls show their name and input, collapsed, and input text over 600 characters is cut, with the cut marked. Where the session was condensed, Claude Code's summary is included, collapsed. Tool results, Claude's reasoning and text the app added on its own (system reminders, skill instructions, subagents' messages) are only in the raw log.
-    - `transcripts/subagents/` holds the two QA agents' logs, copied unchanged.
-  - Ahmad copies the logs and runs the script as the very last step, after the session's last message. Claude never writes in `transcripts/`.
+    - `transcripts/session-01.md` is made from the raw log in `~/.claude/projects/` by `scripts/transcript-to-md.js`, with no edits. It has every typed prompt exactly as typed and every reply, in order, with times in UTC. Tool calls show their name and input, collapsed, and input text over 600 characters is cut, with the cut marked. Where the session was condensed, Claude Code's summary is included, collapsed. Tool results, Claude's reasoning and text the app added on its own (system reminders, skill instructions, subagents' messages) are only in the raw log.
+    - Only `transcripts/session-01.md` goes in the repository. The raw session log and the two QA agents' logs contain local folder names, including a client's name, so Ahmad shares them privately, through a Google Drive link in the email. (Ahmad's decision. The first plan was to put them in `transcripts/` too.)
+  - As the very last step, after the session's last message, Ahmad copies the raw logs to `~/Desktop/ahmad-mujtaba-raw-logs/`, outside the repository, and makes the transcript from there. Claude never writes in `transcripts/`.
   - The script uses only Node's built-in modules. It writes only to a `.md` file, so swapped arguments can't overwrite the raw log. `tests/transcript.test.js` covers it.
-  - Tried on the real log on 2026-12-05, with the output kept outside the repo: all 33 typed prompts and 136 replies appeared word for word, and the log was unchanged.
+  - Tried on the real log on 2026-12-05, with the output kept outside the repo: all 33 typed prompts and 136 replies appeared word for word, the log was unchanged, and none of the other projects' folder names appeared.
 
 There are no open proposals.
 
@@ -296,7 +295,7 @@ docs/uat.md                       UAT scenarios; the user fills in results and s
 docs/delivery-notes.md            Phase 7: what was built, the evidence, what wasn't tested, limitations, next steps
 .github/workflows/test.yml        npm test on Node 22 and 24 on every push (D-45)
 .github/workflows/pages.yml       Publishes src/ to GitHub Pages when main changes (D-45)
-transcripts/                      The raw session log, its Markdown version and the QA agents' logs (D-46). Ahmad copies them in. Claude doesn't write here.
+transcripts/                      session-01.md, made from the raw session log, which isn't in the repo (D-46). Claude doesn't write here.
 ```
 
 The split of `src/` and the test files was settled in `docs/architecture.md`, approved in phase 3.
