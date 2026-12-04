@@ -347,6 +347,20 @@ The user's view, from the phase 4 review: this is the best proof that the tests 
   - Before writing `docs/delivery-notes.md`, repeat this check on the final code, so the numbers match what's delivered.
 - **Node versions.** The 145 tests passed on Node 22.23.5 and Node 24.2.0. The user also ran them on Node 22 from the terminal.
 
+### Phase 6 evidence (2026-12-04)
+
+- **Independent QA.**
+  - This session didn't pick up `.claude/agents/qa-tester.md`, created mid-session, as an agent type. So a general-purpose subagent ran with the same instructions word for word, limited by instruction to Read, Grep, Glob, Write and Edit.
+  - Its log shows it opened only `CLAUDE.md` and files in `docs/`, wrote only in `tests/acceptance/`, and ran no commands.
+  - It wrote 10 files with 324 tests. All passed on their first run against the code, so no code changes were needed.
+  - It listed gaps in the spec, where the docs don't say what should happen. Ahmad reviews them after phase 6.
+- **Claude's Chrome run** of `tests/manual-checks.md`:
+  - Setup: Chrome 158, headless, with DevTools open, driven through the DevTools protocol.
+  - 46 of 46 checks passed, including a second run with Chrome's locale set to German (AC-04).
+  - The results are in Claude's phase 6 summary, not in the checklist, whose results columns are Ahmad's.
+  - With DevTools docked, a 1280 × 720 window gives the page 725 × 633, so it shows the one-column layout, and results scroll into view as on a phone (D-39). That's the design, not a fault.
+- **Full suite:** 546 tests pass on Node 22.23.5 and Node 24.2.0.
+
 ## Backlog (agreed to be out of scope for now)
 
 Keep this list and the non-goals marked "backlog" in `docs/product-brief.md` in step: the same items, in the same order.
