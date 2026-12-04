@@ -32,8 +32,9 @@ The user is a Program Delivery Manager completing this as a take-home assignment
    - **Integration tests:** from raw input text to what the screen shows, through the real modules with nothing faked.
    - **Smoke test:** starts the local server and checks that every file the page needs loads.
    - **AC coverage check:** every AC ID has a test or a manual check.
-   - **Browser checks:** Chromium here, plus a checklist the user runs in Firefox and Safari.
-   - **`docs/uat.md`:** user acceptance test scenarios that the user runs and signs off. Claude writes the scenarios and leaves the results columns empty.
+   - **Full test run on actual Node 22** (D-13). This is a delivery gate.
+   - **Browser checks:** Claude runs the manual checklist in Chrome with its browser tools. Ahmad runs it in Edge, Firefox and Safari, installing Edge on the Mac for this. In every browser, checklist items that need a person, such as screen reader announcements, are Ahmad's.
+   - **`docs/uat.md`:** user acceptance test scenarios that Ahmad runs and signs off. Claude writes the scenarios and leaves the results columns empty. Each scenario names who runs it, e.g. "Ahmad, acting as Finance Approver". Ahmad directed the build and knows the app. UAT shows that the flows work as specified, not that first-time users find them easy, and the docs must not claim more than that.
    - **README.**
 7. **Delivery:** `docs/delivery-notes.md` and a final review pack.
 
@@ -86,7 +87,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   | Average employee cost per hour | More than 0 | 1,000 | Up to 2 decimal places |
   | Hours saved per learner per month | 0 | 160 | Up to 2 decimal places |
 
-- **D-06 Number formats.** Accept commas only as proper thousands separators ("1,500", "12,345.67"). Reject "12,5" with "Use a dot for decimals, e.g. 12.5". Reject scientific notation ("1e3"), currency symbols ("£400") and negative numbers, each with a clear message.
+- **D-06 Number formats.** Accept commas only as proper thousands separators ("1,500", "12,345.67"). Reject "12,5" with "Use a dot for decimals, e.g. 12.5". In Number of learners, use the whole-number message instead (phase 2 review): "use a dot" would only lead to that message next. Reject scientific notation ("1e3"), currency symbols ("£400") and negative numbers, each with a clear message.
 - **D-07 No currency.** Show plain amounts with thousands separators and no currency symbol anywhere. Field labels carry the unit ("per learner", "per hour"). The company is US-based and sells globally.
 - **D-08 Display.** Amounts to 2 decimal places, ROI and payback to 1. Negative numbers with a minus sign, never brackets. Round only for display, never partway through a calculation.
 - **D-09 Finance check.** A "How this was calculated" section shows each formula with the numbers the user entered. No print layout. Sharing and export are a later story, left out on purpose.
@@ -96,7 +97,14 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 - **D-13 Node 22 or later.**
   - Node 20 reached end-of-life on 30 April 2026, so the user chose to require 22 or later rather than support it. Don't install Node 20.
   - `package.json` sets `"engines": { "node": ">=22" }`, and the README states the requirement.
-  - This machine has Node 24 (and 23) but not 22, so tests here run on 24.
+  - This machine has Node 24 (and 23) from Homebrew, but not 22.
+  - **Before delivery, the full test run must pass on actual Node 22.** The user's requirement, from the phase 2 review. The method:
+    - Use the official nodejs.org build: `node-v22.23.5-darwin-arm64.tar.xz` from `https://nodejs.org/dist/latest-v22.x/`, 25.9 MB.
+    - Check it against the SHA-256 published in `SHASUMS256.txt`: `d0c68c321161bb2c6483efea9a343010dea8e5e7f60d73c6a7eba140016d662f`.
+    - Unpack it outside the repo and run it by full path, for example `PATH=<node22>/bin:$PATH npm test`. Don't add it to the shell profile.
+    - To remove it, delete its folder.
+    - Not Homebrew `node@22`: installing it would also upgrade 8 shared libraries used by other tools here (openssl@3, icu4c@78, libuv and others). Not `nvm` or another version manager: they change the shell profile.
+    - Download only with the user's go-ahead. Once it's available, run the tests on both Node 22 and 24 from phase 4 on, so problems specific to 22 show up early rather than at delivery.
 - **D-14 App roles.** `docs/app-roles.md` describes the app's users (L&D Manager and Finance Approver), not the delivery team.
 - **D-15 Git.**
   - One commit per phase.
@@ -131,17 +139,13 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 - **Stories and jobs.** The user set the three jobs (J-1 to J-3) and the eight stories (S-1 to S-8) in phase 2. S-7 (share or export) and S-8 (compare programs) stay as stories with no acceptance criteria and aren't built.
 - **Worked examples.** W-1 and W-2, which the user checked by hand, must be in the tests. The full set, W-1 to W-12, is in `docs/user-stories.md`.
 
-## Proposed by Claude, waiting for the user's review (phase 2)
+- **D-25 What "stand out" means (S-3).** When the exact net benefit is below 0, a warning shows at the top of the results ("This program costs more than it returns in Year 1"). Negative figures look different from ordinary ones, without relying on color alone. (Was P-08.)
+- **D-26 Working shows exact amounts (S-4).** Where rounding to 2 decimal places would hide digits, the working shows the exact amount, e.g. "108.385 (shown as 108.39)", and later steps use it, so every step can be checked on a calculator. (Was P-09.) The user's view: a Finance Approver who checks 593.82 − 108.39 and gets a different answer stops trusting the tool.
+- **D-27 Clear all details (S-6).** No confirmation step. Enter never triggers it. Focus moves to the first field. (Was P-10.)
+- **D-28 Errors and the error summary (S-2, S-6).** Error messages stay until the next Calculate. In the error summary, "Use a dot for decimals, e.g. 12.5" is prefixed with the field label, because that message doesn't name the field. (Was P-11.)
+- **D-29 Criteria for every story.** Accessibility and delivery criteria (AC-41 to AC-51) apply to every story, rather than belonging to new stories that the user didn't list. (Was P-12.)
 
-These go beyond the user's outline of the stories. Move each to the confirmed list once the user agrees.
-
-- **P-08 What "stand out" means (S-3).** When the exact net benefit is below 0, a warning shows at the top of the results ("This program costs more than it returns in Year 1"). Negative figures look different from ordinary ones, without relying on color alone.
-- **P-09 Working shows exact amounts (S-4).** Where rounding to 2 decimal places would hide digits, the working shows the exact amount, e.g. "108.385 (shown as 108.39)", and later steps use it. That way every step can be checked on a calculator, rather than a note explaining that steps may not add up.
-- **P-10 Clear all details (S-6).** No confirmation step. Enter never triggers it. Focus moves to the first field.
-- **P-11 Errors and the error summary (S-2, S-6).**
-  - Error messages stay until the next Calculate.
-  - In the error summary, "Use a dot for decimals, e.g. 12.5" is prefixed with the field label, because that message doesn't name the field.
-- **P-12 Criteria for every story.** Accessibility and delivery criteria (AC-41 to AC-51) apply to every story, rather than belonging to new stories that the user didn't list.
+There are no open proposals.
 
 ## Folder layout
 
@@ -217,8 +221,12 @@ These are why D-17 exists. Use them in `docs/delivery-notes.md` (phase 7) and th
 
 ## Backlog (agreed to be out of scope for now)
 
+Keep this list and the non-goals marked "backlog" in `docs/product-brief.md` in step: the same items, in the same order.
+
 - Completion-rate input, and ramp-up time before benefits start
+- Multi-year view and discounting (the time value of money), see assumption A-6
 - Sharing, export or a print layout (story S-7)
 - Comparing programs side by side (story S-8)
 - Choosing a currency
+- Number formats for other countries, such as decimal commas and Indian digit grouping (see Known limitations in `docs/user-stories.md`)
 - Saving inputs between visits

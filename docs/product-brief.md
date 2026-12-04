@@ -32,9 +32,11 @@ We can test these before delivery:
 | Correct results | Every displayed result matches an exact calculation of the formulas, to the last digit shown | Worked examples, plus at least 10,000 random valid inputs compared with an independent exact calculation |
 | No broken output | NaN, Infinity, blank results or results that no longer match the inputs never appear | Automated tests over valid and invalid inputs |
 | Every mistake explained | Each invalid input gets a specific message that says how to fix it | Automated tests against the message catalog in `user-stories.md` |
-| Finance can check the working | A Finance Approver reproduces every result from the "How this was calculated" section with a calculator or spreadsheet | UAT scenario, signed off by the user |
-| Quick to use | Someone with the five figures to hand gets a result in under 2 minutes, with no instructions | UAT scenario, timed |
-| Easy to run | With only Node 22 or later installed, `npm start` and `npm test` work first time from a fresh copy | Phase 6 check, then by the reviewer |
+| Finance can check the working | Ahmad, acting as Finance Approver, reproduces every result from the "How this was calculated" section with a calculator or spreadsheet | UAT scenario, signed off by Ahmad |
+| Quick to use | Ahmad, acting as L&D Manager, gets a result in under 2 minutes with the five figures to hand | UAT scenario, timed |
+| Easy to run | With only Node 22 or later installed, `npm start` and `npm test` work first time from a fresh copy | Phase 6 check, including a full test run on actual Node 22, then by the reviewer |
+
+Ahmad directed the build and knows the app, so the two UAT measures show that the flows work as specified. They aren't evidence that first-time users find the app easy. Testing with real L&D managers and finance approvers would be the next step.
 
 After release we'd also track one outcome measure, but this version can't: it collects no data. The measure would be the share of training business cases that finance approves without asking for the numbers to be reworked.
 
@@ -51,15 +53,17 @@ When two of these conflict, the one higher up wins.
 
 ## Non-goals for this version
 
-- Sharing, exporting or printing results (kept as backlog story S-7)
-- Comparing programs side by side (kept as backlog story S-8)
-- Choosing a currency, or number formats for other countries (backlog)
-- Completion rates, ramp-up time, multi-year views or discounting (backlog)
+- Completion rates and ramp-up time (backlog)
+- Multi-year views and discounting (backlog)
+- Sharing, exporting or printing results (backlog, story S-7)
+- Comparing programs side by side (backlog, story S-8)
+- Choosing a currency (backlog)
+- Number formats for other countries (backlog)
 - Saving inputs between visits (backlog)
 - Accounts, logins or an approval workflow inside the app
 - Translations
 
-Items marked backlog are listed in `CLAUDE.md`. The rest aren't planned.
+Items marked backlog match the backlog in `CLAUDE.md`, in the same order. The rest aren't planned.
 
 ## Known risk
 

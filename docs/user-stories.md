@@ -42,9 +42,9 @@ A field shows at most one message: the first in this table that applies, top to 
 | M-01 | The field is empty or holds only spaces | Enter the {name} |
 | M-02 | The text contains a currency symbol ($, £, €, ¥, ₹ or any other) | Enter the {name} without a currency symbol |
 | M-03 | The text starts with a minus sign (- or −) | {Label} cannot be negative |
-| M-04 | The text has a comma that isn't a thousands separator | Use a dot for decimals, e.g. 12.5 |
+| M-04 | Fields 2–5: the text has a comma that isn't a thousands separator | Use a dot for decimals, e.g. 12.5 |
 | M-05 | Fields 2–5: the text isn't a number | {Label} must be a number, e.g. 40 or 12.5 |
-| M-06 | Field 1: the text isn't a whole number | Number of learners must be a whole number, e.g. 50 |
+| M-06 | Field 1: the text isn't a whole number. This includes a comma that isn't a thousands separator, because telling someone to use a dot would only lead them to this message next. | Number of learners must be a whole number, e.g. 50 |
 | M-07 | Fields 2–5: more than 2 decimal places (trailing zeros don't count) | {Label} can have up to 2 decimal places |
 | M-08 | Field 1 is below 1 | Number of learners must be at least 1 |
 | M-09 | Field 4 is 0 | Average employee cost per hour must be more than 0 |
@@ -271,13 +271,13 @@ For the other three fields the minimum is 0, so anything lower is negative (see 
 
 | Field | Typed | Result |
 |---|---|---|
-| Number of learners | 12,5 | Use a dot for decimals, e.g. 12.5 |
+| Number of learners | 12,5 | Number of learners must be a whole number, e.g. 50 |
 | License cost per learner | 12,5 | Use a dot for decimals, e.g. 12.5 |
 | Training hours per learner | 12,5 | Use a dot for decimals, e.g. 12.5 |
 | Average employee cost per hour | 12,5 | Use a dot for decimals, e.g. 12.5 |
 | Hours saved per learner per month | 12,5 | Use a dot for decimals, e.g. 12.5 |
 
-Any other comma that isn't a thousands separator gets the same message in any field: "0,5" · "1,50" · "1,5000" · "1.500,00" · "12,34,567".
+Any other comma that isn't a thousands separator gets the same message: "0,5" · "1,50" · "1,5000" · "1.500,00" · "12,34,567". That applies in fields 2–5. In Number of learners, these show "Number of learners must be a whole number, e.g. 50" instead. Learners can't have decimals, so "use a dot" would only lead to the whole-number message next.
 
 **AC-15 "1e3"** (Automated). Scientific notation isn't accepted, even though JavaScript would read it as 1000.
 
@@ -581,5 +581,5 @@ These criteria don't belong to any single story: every story has to meet them. T
 ## Known limitations
 
 - **"1,500" always means one thousand five hundred** (D-06). Someone used to a decimal comma who means 1.5 gets 1,500 without a message, in the fields where 1,500 is allowed (learners and license cost). The working shows the value as the app read it (1,500.00), which makes the mistake visible.
-- **Indian-style grouping**, such as "12,34,567", gets M-04 ("Use a dot for decimals"), which doesn't describe the problem well.
+- **Indian-style grouping**, such as "12,34,567", gets M-04 ("Use a dot for decimals") in fields 2–5, which doesn't describe the problem well. In Number of learners it gets M-06. Other number formats are in the backlog.
 - **A tiny negative result can show as zero.** W-12's ROI is -0.001% and shows as 0.0%. The warning (N-05), the negative net benefit (-0.50) and the payback note still show that the program doesn't quite pay back.
