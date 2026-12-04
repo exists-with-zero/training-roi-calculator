@@ -71,6 +71,11 @@ A field shows at most one message: the first in this table that applies, top to 
 | N-11 | Last line of the payback working when annual benefit is 0 | Annual benefit is 0, so the cost is never paid back. |
 | N-12 | Note under the working | Results are rounded: amounts to 2 decimal places, ROI and payback to 1. Where rounding hides digits, the working shows the exact amount used, so every step can be checked on a calculator. |
 | N-13 | Heading of the assumptions | Assumptions |
+| N-14 | Page title and main heading | Training ROI Calculator |
+| N-15 | Introduction under the heading | Enter five figures about a training program to see its Year 1 return. |
+| N-16 | Shown instead of the calculator when JavaScript is off | This calculator needs JavaScript to work. |
+| N-17 | Screen-reader announcement when results appear. When the warning shows, N-05 follows after a space and ends with a period (AC-44) | Results updated. |
+| N-18 | Screen-reader announcement after Clear all | All fields cleared. |
 
 ### Assumptions
 
@@ -542,7 +547,14 @@ These criteria don't belong to any single story: every story has to meet them. T
 - **AC-41 Labels** (Manual). Every field has its visible label from the Fields table, and the hints for fields 4 and 5 show under their labels. On a phone, Number of learners brings up a digits-only keypad, and the other fields bring up a keypad with a decimal point.
 - **AC-42 Keyboard** (Manual). Everything can be done with the keyboard alone, in a logical order. The focused element is always visibly marked.
 - **AC-43 Error summary** (Manual). When Calculate finds errors, focus moves to the error summary. Selecting an item in it moves focus to that field. A screen reader reads each field's message together with the field.
-- **AC-44 Announcements** (Manual). A screen reader announces when results appear, when they're replaced by N-09, and when Clear all empties the form.
+- **AC-44 Announcements** (Both). A screen reader announces each of these once:
+  - When results appear: "Results updated." (N-17).
+  - When results appear with the warning: "Results updated. This program costs more than it returns in Year 1." (N-17, then N-05).
+  - When an input change replaces the results: "Inputs changed. Select Calculate to see updated results." (N-09), on the first change only, not on every keystroke.
+  - When Clear all empties the form: "All fields cleared." (N-18).
+  - When Calculate finds errors, nothing is announced. Focus moves to the error summary instead (AC-43).
+
+  The automated test checks the text the app gives for each announcement. The manual check confirms that a screen reader reads it out.
 - **AC-45 Contrast and color** (Manual). All text meets WCAG 2.1 AA contrast (4.5:1 for normal text). No information is given by color alone.
 
 ### Delivery
@@ -575,8 +587,8 @@ These criteria don't belong to any single story: every story has to meet them. T
 51 criteria in total:
 
 - 37 automated only.
-- 9 manual only: AC-27, AC-38, AC-39, AC-41 to AC-46.
-- 5 both automated and manual: AC-04, AC-35, AC-40, AC-47, AC-50.
+- 8 manual only: AC-27, AC-38, AC-39, AC-41 to AC-43, AC-45, AC-46.
+- 6 both automated and manual: AC-04, AC-35, AC-40, AC-44, AC-47, AC-50.
 
 ## Known limitations
 

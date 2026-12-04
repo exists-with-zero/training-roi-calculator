@@ -1,0 +1,152 @@
+# Architecture
+
+How the calculator is split into files, what each one does, and how each is tested. Decisions (D-xx) are in `CLAUDE.md`. Acceptance criteria (AC-xx), worked examples (W-xx) and all wording (M-xx, N-xx, A-x) are in `user-stories.md`.
+
+## Principles
+
+1. **Every rule lives in a pure module that Node can test without a browser.** `app.js` only connects the page to those modules (D-23).
+2. **Numbers pass between modules as decimal strings** ("1500", "108.385"), never as JavaScript numbers. BigInt exists only inside `exact.js` (D-17).
+3. **Every user-facing word lives in `text.js`.** Other modules pass IDs such as "M-04".
+4. **One flag per decision.** Each thing the screen shows or hides depends on its own flag, never on a flag shared with something else (see "The W-8 trap" below).
+
+## Files in src/
+
+| File | Does | Doesn't |
+|---|---|---|
+| `text.js` | All wording: labels, hints, M-01 to M-12, N-01 to N-18, A-1 to A-6, the formulas in words | Any logic beyond filling in {Label}, {name} and {maximum} |
+| `validate.js` | Checks the five raw texts against D-05 and D-06. Returns clean decimal strings, or one message ID per field, including M-11 | Wording, arithmetic (it asks `exact.js` to compare), the page |
+| `exact.js` | The five formulas, exactly, with BigInt. Rounding half away from zero (D-16). Comparing two values | Reading user text, commas, wording, the page |
+| `format.js` | Thousands separators and decimal padding: "40000.00" → "40,000.00" | Rounding, wording, `Intl` or the browser's locale |
+| `view.js` | State changes (typing, Calculate, Clear all) and the screen model: every text, value, visibility flag and announcement | The page, arithmetic |
+| `app.js` | Listens for events, calls `update` and `view`, writes the screen model into the page, moves focus | Any rule or wording |
+| `index.html` | Empty structure with ids | Visible text, except `<title>` (N-14) and `<noscript>` (N-16), which a test checks against `text.js` |
+| `styles.css` | Layout and the visual states: error, warning, negative | — |
+
+The local server is `scripts/serve.js`, outside `src/`.
+
+Imports go one way only:
+
+- `app.js` imports `view.js`.
+- `view.js` imports `validate.js`, `exact.js`, `format.js` and `text.js`.
+- `validate.js` imports `exact.js`, but only for `compare`.
+
+Field keys: `learners`, `licenseCost`, `trainingHours`, `hourlyCost`, `hoursSaved`.
+
+## Public functions
+
+These are everything each module exports.
+
+### exact.js
+
+- `compare(a, b)` returns -1, 0 or 1. Both arguments are decimal strings.
+- `calculate(values)` takes the five decimal strings from `validateAll` and returns:
+
+  ```
+  totalCost, annualBenefit, netBenefit:  { exact: '108.385', rounded: '108.39' }
+  roi:            '447.9'        1 decimal place, never '-0.0'
+  payback:        '2.2' | null   null when annual benefit is 0
+  netIsNegative:  true | false   exact net benefit is below 0         → warning (D-25, AC-25)
+  paybackOver12:  true | false   payback exists and is over 12 exactly → note (D-20, AC-26)
+  ```
+
+**The W-8 trap.** "Cost is more than benefit" isn't the same as "payback is over 12 months". W-8 (hours saved 0) has the first but no payback at all. So `paybackOver12` is false whenever `payback` is null. W-8 gets the warning and "Does not pay back", but no note. `exact.test.js` and `view.test.js` each have a test for W-8 that says so in its name.
+
+### validate.js
+
+- `FIELDS`: the five fields in order, each with its key, minimum, maximum and whether it must be a whole number. This is the only place the limits live.
+- `validateField(key, text)` returns `{ value: '1500' }` or `{ error: 'M-04' }`.
+- `validateAll(texts)` returns `{ values }` or `{ errors }`. Errors are keyed by field. M-11 goes on `licenseCost` (D-01).
+
+### format.js
+
+- `formatNumber(decimalString, minDecimals)`. For example, `('40000.00', 2)` gives `'40,000.00'` and `('108.385', 2)` gives `'108.385'`.
+
+### text.js
+
+- `LABELS`, `HINTS`, `TEXT` (the N- texts), `ASSUMPTIONS` and `FORMULAS`.
+- `message(id, fieldKey, maximum)` returns the full sentence for an M- message.
+
+### view.js
+
+- `initialState()`
+- `update(state, event)` returns the new state. Events are `{ type: 'input', field, text }`, `{ type: 'calculate' }` and `{ type: 'clear' }`.
+- `view(state)` returns the screen model:
+
+  ```
+  page:         { heading, intro, calculate, clear }             N-14, N-15, N-01, N-02
+  fields:       [{ key, label, hint, value, error, inputMode }]
+  errorSummary: null | { heading, items: [{ field, text }] }
+  notice:       null | N-09
+  results:      null | { heading, warning, rows: [{ label, value, note, negative }],
+                         working: { heading, blocks: [{ title, lines }], note },
+                         assumptions: { heading, items } }
+  focus:        null | 'errorSummary' | a field key              one-shot
+  announce:     null | N-17 (+ N-05) | N-09 | N-18               one-shot (D-31)
+  ```
+
+Before the first Calculate, `results` and `notice` are both null, so the results area is empty (D-30). The working is an ordinary section, always shown with the results, not a collapsible `<details>` (D-32).
+
+## From keystroke to screen
+
+```mermaid
+flowchart LR
+  E["Event in the page<br/>typing · Calculate · Clear all"] --> A1["app.js<br/>passes it to update()"]
+  A1 --> U["view.js update()<br/>new state"]
+  U -- "Calculate" --> V["validate.js<br/>raw text → decimal strings<br/>or message IDs"]
+  U -- "all valid" --> X["exact.js calculate()<br/>exact and rounded strings, flags"]
+  U --> W["view.js view(state)<br/>screen model"]
+  W -. "words" .-> T["text.js"]
+  W -. "digits" .-> F["format.js"]
+  W --> A2["app.js writes it<br/>textContent · hidden · aria-* · focus"]
+```
+
+Two traces:
+
+- **Typing after results show.** `update` stores the text and switches to "inputs changed" (AC-35). `view` returns no results and shows N-09, announcing it on the first change only. Nothing is validated until Calculate (D-10).
+- **Calculate with W-3's inputs.**
+  - `validateAll` returns '2', '29.45', '0.75', '32.99' and '0.75'.
+  - `calculate` returns totalCost `{ exact: '108.385', rounded: '108.39' }`.
+  - `view` shows "108.39" in the results and "108.385 (shown as 108.39)" in the working (D-26), and announces "Results updated."
+
+## Where the wording lives
+
+- **`text.js` is the only file with user-facing text.** `validate.js` returns message IDs and `view.js` looks up the words. `index.html` holds only `<title>` and `<noscript>`, which must exist before JavaScript runs.
+- **`text.test.js` keeps the docs and the code in step.** It reads the catalog in `user-stories.md` and checks every M-, N- and A- text in `text.js`, and those two static texts, character for character.
+
+## Testing
+
+`npm test` runs everything, on Node 22 and on Node 24. Every test name starts with its AC ID.
+
+| Test file | What it tests | ACs |
+|---|---|---|
+| `exact.test.js` | `compare`. `calculate` on W-1 to W-12: exact and rounded values and both flags, including W-8 (`netIsNegative` true, `paybackOver12` false). Half away from zero, including negatives. Never '-0'. Rejects malformed strings | AC-01, AC-05 |
+| `validate.test.js` | Every field-by-case table, which message wins when several apply, M-11 | AC-07 to AC-22, AC-32 |
+| `format.test.js` | Grouping, padding, negatives. The same output when the default locale is German | AC-03, AC-04 |
+| `text.test.js` | `text.js` and the two static texts in `index.html` match the catalog | Keeps every wording AC honest |
+| `view.test.js` | State changes and the screen model. A named W-8 test: warning yes, "Does not pay back", no note. The announcement texts, with N-09 announced only once | AC-02, AC-03, AC-23, AC-25, AC-26, AC-28 to AC-31, AC-33 to AC-37, AC-40, AC-44 |
+| `random-comparison.test.js` | At least 10,000 seeded inputs against an independent reference that uses exact fractions, including the warning and note flags | AC-06 |
+| `source-rules.test.js` | Static checks on `src/`: BigInt only in `exact.js`; no `innerHTML`, `Intl`, `toLocaleString` or `parseFloat`; no fetch, storage or cookies | AC-50 (also enforces D-17 and D-19) |
+| `integration.test.js` (phase 6) | Raw text to screen model through the real modules: W-1 to W-12, plus a sweep of valid and invalid text that looks for NaN, Infinity, null or empty values | AC-01, AC-24 |
+| `smoke.test.js` (phase 6) | Starts `serve.js`. Every file loads with the right type. 404 outside `src/`. Listens on 127.0.0.1 only. Moves to the next port when the first is busy. `package.json` has no dependencies and requires Node 22 or later | AC-47, AC-48, AC-49 |
+| `ac-coverage.test.js` (phase 6) | Every AC has a test or a manual check, and no test names an unknown AC | AC-51 |
+| `acceptance/*.test.js` (phase 6) | Written by the QA subagent from the docs only | Any |
+| `manual-checks.md` | What only a person can check in a browser | AC-27, AC-38, AC-39, AC-41 to AC-43, AC-45, AC-46, plus the manual halves of AC-04, AC-35, AC-40, AC-44, AC-47 and AC-50 |
+
+Phase 4 builds `exact`, `validate`, `format`, `text` and `view`, with their tests, including `random-comparison` and `source-rules`. Phase 5 builds `app.js`, `index.html`, `styles.css` and `scripts/serve.js`.
+
+## Server (scripts/serve.js)
+
+- Uses only Node's built-in modules, and answers only GET and HEAD.
+- Listens on 127.0.0.1, starting at port 8080, or at the `PORT` environment variable if it's set.
+- **If the port is busy, it tries the next one up, for up to 20 ports** (D-12). It prints the address it's serving at, for example `Training ROI Calculator: http://127.0.0.1:8081`. It stops with a message only if all 20 are busy. A reviewer's first `npm start` shouldn't fail because something else is using 8080.
+- Serves only files inside `src/`, and returns 404 for anything else.
+- Sends `.js` files as `text/javascript`, because browsers refuse to run ES modules sent with any other type.
+- Exports `startServer(port)` for the smoke test, which resolves to the address it ended up on. Runs on its own under `npm start`.
+
+## Design decisions
+
+- **The formulas live in `exact.js`, as D-17 implies.** That left nothing for the provisional `roi.js`, so it became `validate.js`.
+- **No `maxlength` on the inputs.** Browsers silently cut pasted text, which could turn an invalid number into a different, valid one. Over-long input gets M-10 instead (AC-22).
+- **Inputs are `type="text"` with an `inputmode`:** `numeric` for learners, `decimal` for the others.
+- **`app.js` writes an input's value only when it differs from the screen model.** That way typing never moves the cursor, and Clear all still empties the fields.
+- **Settled in the phase 3 review:** the port fallback (D-12), separate flags for the warning and the note (D-20), the page wording (D-30), the announcements (D-31), and the working always open (D-32).

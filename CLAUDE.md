@@ -93,7 +93,10 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 - **D-09 Finance check.** A "How this was calculated" section shows each formula with the numbers the user entered. No print layout. Sharing and export are a later story, left out on purpose.
 - **D-10 Calculate button.** Results appear only when the user selects Calculate. Changing any input afterwards clears them.
 - **D-11 One program at a time.** Comparing programs is a later story.
-- **D-12 Running locally.** `package.json` has no dependencies and sets `"type": "module"`. `npm start` runs `scripts/serve.js`, a static server built only on Node's built-in modules, which listens on 127.0.0.1 and serves only `src/`. `npm test` runs `node --test`.
+- **D-12 Running locally.**
+  - `package.json` has no dependencies and sets `"type": "module"`. `npm test` runs `node --test`.
+  - `npm start` runs `scripts/serve.js`, a static server built only on Node's built-in modules, which listens on 127.0.0.1 and serves only `src/`.
+  - It starts at port 8080, or at `PORT` if that's set. If the port is busy, it tries the next one up, for up to 20 ports, and prints the address it's serving at. It stops with a message only if all 20 are busy. The user asked for this in the phase 3 review: a reviewer's first `npm start` shouldn't fail because something else is using 8080.
 - **D-13 Node 22 or later.**
   - Node 20 reached end-of-life on 30 April 2026, so the user chose to require 22 or later rather than support it. Don't install Node 20.
   - `package.json` sets `"engines": { "node": ">=22" }`, and the README states the requirement.
@@ -135,13 +138,16 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
     - **Plain integer Numbers instead of BigInt** run out of exact range. Rounding ROI at the maximum limits needs numbers of about 2 × 10^18, well above JavaScript's 9 × 10^15 safe-integer limit. BigInt has no limit and works in all four current browsers and in Node 22.
 - **D-18 US English** in the UI and docs ("license", "program"), because the company is US-based. The brief used British spelling.
 - **D-19 Same format everywhere.** Numbers look the same whatever the browser or its language setting: comma for thousands, dot for decimals, and a plain hyphen-minus for negative numbers, so figures paste into a spreadsheet as numbers.
-- **D-20 Payback note uses the exact value.** The over-12-months note appears whenever the exact payback is over 12 months (that is, total cost is more than annual benefit), even if the figure displays as "12.0".
+- **D-20 Payback note uses the exact value.**
+  - The over-12-months note appears only when there is a payback figure (annual benefit above 0) and its exact value is over 12 months, even if the figure displays as "12.0".
+  - Total cost being more than annual benefit isn't enough. W-8 (no benefit) shows the warning and "Does not pay back", but no note (AC-26).
+  - So the warning and the note each have their own flag (`docs/architecture.md`). The user caught this in the phase 3 review, where one shared flag would have shown the note for W-8.
 - **D-21 Very short payback.** A payback that would display as 0.0 shows "Less than 0.1 months" instead.
 - **D-22 Manual checks.** A criterion that only a person can check in a real browser (keyboard focus, screen reader behavior, cross-browser rendering) is covered by a check in `tests/manual-checks.md` with the same AC ID.
 - **D-23 Thin `app.js`.**
   - Everything the screen shows comes from a pure function that can be tested in Node without a browser: result text, notes, error messages, the error summary, the working, the assumptions, and which sections are visible.
   - `app.js` only reads the inputs, calls that function, writes the text it returns into the page, and moves focus.
-  - `docs/architecture.md` settles the exact file split.
+  - The split, settled in `docs/architecture.md` in phase 3: `text.js` (all wording), `validate.js`, `exact.js`, `format.js`, `view.js` (state changes and the screen model) and `app.js`.
 - **D-24 Clear all.** A Clear all button empties all five fields and removes everything else the form shows (S-6). The user asked for it in phase 2.
 - **Stories and jobs.** The user set the three jobs (J-1 to J-3) and the eight stories (S-1 to S-8) in phase 2. S-7 (share or export) and S-8 (compare programs) stay as stories with no acceptance criteria and aren't built.
 - **Worked examples.** W-1 and W-2, which the user checked by hand, must be in the tests. The full set, W-1 to W-12, is in `docs/user-stories.md`.
@@ -151,6 +157,14 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 - **D-27 Clear all details (S-6).** No confirmation step. Enter never triggers it. Focus moves to the first field. (Was P-10.)
 - **D-28 Errors and the error summary (S-2, S-6).** Error messages stay until the next Calculate. In the error summary, "Use a dot for decimals, e.g. 12.5" is prefixed with the field label, because that message doesn't name the field. (Was P-11.)
 - **D-29 Criteria for every story.** Accessibility and delivery criteria (AC-41 to AC-51) apply to every story, rather than belonging to new stories that the user didn't list. (Was P-12.)
+- **D-30 Page wording.** The page title and main heading are "Training ROI Calculator" (N-14), followed by a one-line introduction (N-15). With JavaScript off, the page shows N-16. The results area is empty before the first Calculate. (Phase 3 review.)
+- **D-31 Screen-reader announcements (AC-44).** "Results updated." alone isn't enough when there's a warning, so the warning is announced too. (Phase 3 review.)
+  - Results appear: "Results updated." (N-17).
+  - Results appear with the warning: "Results updated. This program costs more than it returns in Year 1."
+  - An input change clears the results: N-09, once, not on every keystroke.
+  - Clear all: "All fields cleared." (N-18).
+  - Calculate finds errors: nothing, because focus moves to the error summary.
+- **D-32 The working is always open.** "How this was calculated" always shows with the results and can't be collapsed. Priority 3 (open to checking) beats priority 6 (visual polish), and the working is the reason the Finance Approver uses the app. (Phase 3 review.)
 
 There are no open proposals.
 
@@ -161,27 +175,37 @@ README.md                         How to run (Node 22 or later) and test; assump
 CLAUDE.md                         This file
 package.json                      Scripts only (start, test) and engines >=22. No dependencies.
 scripts/serve.js                  Local static server, Node built-ins only
-src/index.html
+src/index.html                    Structure only. Its only text is <title> (N-14) and <noscript> (N-16)
 src/styles.css
-src/app.js                        Thin: reads inputs, writes what the pure view function returns, moves focus (D-23)
-src/roi.js                        Pure: validate inputs, calculate results
-src/exact.js                      Pure: exact decimal maths, the only module that uses BigInt (D-17)
-src/format.js                     Pure: format results for display
-tests/*.test.js                   Unit, integration, smoke and AC coverage tests (node --test), including exact.test.js
+src/app.js                        Thin: passes events to view.js, writes the screen model into the page, moves focus (D-23)
+src/view.js                       Pure: state changes and the screen model
+src/validate.js                   Pure: raw text to decimal strings or message IDs (D-05, D-06)
+src/exact.js                      Pure: the formulas and rounding; the only module that uses BigInt (D-17)
+src/format.js                     Pure: thousands separators and decimal padding
+src/text.js                       Pure: all user-facing wording, matching the catalog in docs/user-stories.md
+tests/exact.test.js               Unit tests, one file per module
+tests/validate.test.js
+tests/format.test.js
+tests/text.test.js
+tests/view.test.js
 tests/random-comparison.test.js   Random inputs checked against an independent exact calculation
+tests/source-rules.test.js        Static checks on src/: BigInt only in exact.js; no innerHTML, Intl, network or storage
+tests/integration.test.js         Raw text to screen model through the real modules (phase 6)
+tests/smoke.test.js               Starts the server and checks every file loads (phase 6)
+tests/ac-coverage.test.js         Every AC has a test or a manual check (phase 6)
 tests/acceptance/*.test.js        Acceptance tests written by the independent QA subagent (phase 6)
 tests/manual-checks.md            Checks that need a real browser, by AC ID (D-22)
 docs/product-brief.md             One page: problem, success measures, priorities, non-goals
 docs/app-roles.md
 docs/jobs-to-be-done.md
 docs/user-stories.md              Stories, acceptance criteria, worked examples, exact message wording
-docs/architecture.md
+docs/architecture.md              Files in src/, public functions, data flow, which tests cover which ACs
 docs/uat.md                       UAT scenarios; the user fills in results and signs off
 docs/delivery-notes.md            Phase 7
 transcripts/                      The user's exported sessions. Claude doesn't write here.
 ```
 
-Files in `src/` and test file names stay provisional until `docs/architecture.md` is approved. D-17 (all BigInt code in one module) and D-23 (thin `app.js`) are fixed.
+The split of `src/` and the test files was settled in `docs/architecture.md`, approved in phase 3.
 
 ## Testing rules
 
