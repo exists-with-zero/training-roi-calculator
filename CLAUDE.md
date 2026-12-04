@@ -360,7 +360,11 @@ The user's view, from the phase 4 review: this is the best proof that the tests 
   - 46 of 46 checks passed, including a second run with Chrome's locale set to German (AC-04).
   - The results are in Claude's phase 6 summary, not in the checklist, whose results columns are Ahmad's.
   - With DevTools docked, a 1280 × 720 window gives the page 725 × 633, so it shows the one-column layout, and results scroll into view as on a phone (D-39). That's the design, not a fault.
-- **Full suite:** 546 tests passed on Node 22.23.5 and Node 24.2.0 at the end of phase 6. After AC-60 to AC-65 were added, 559 tests pass on both.
+- **QA rerun on AC-60 to AC-65.** The registered `qa-tester` agent type ran this time, so its tool limits came from its definition.
+  - Its log shows it listed `docs/` and `tests/acceptance/`, and read `docs/user-stories.md`, `docs/architecture.md` and three of its own earlier test files. It wrote only `tests/acceptance/new-criteria.test.js`. `CLAUDE.md` reached it through the context Claude Code gives every agent.
+  - 110 tests, all passed on their first run, so no code changes were needed.
+  - It found wording problems in the new criteria: AC-62 read literally conflicts with AC-35 while N-09 shows, and AC-60 doesn't mention Clear all. Ahmad decides on them.
+- **Full suite:** 546 tests passed on Node 22.23.5 and Node 24.2.0 at the end of phase 6, 559 after AC-60 to AC-65 were added, and 669 with the QA rerun.
 
 ## Backlog (agreed to be out of scope for now)
 
