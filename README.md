@@ -139,6 +139,20 @@ The formulas are used exactly as given, and the app lists these assumptions next
 - **Stories not built.** Sharing or exporting a summary (S-7) and comparing two programs (S-8) are marked Not implemented. Their acceptance criteria describe the planned behavior, and the assumptions behind them are in `docs/user-stories.md`.
 - **User acceptance testing.** I ran the scenarios in `docs/uat.md` myself, in Chrome, acting as each role. As I directed the build, they show that the flows work as specified, not that first-time users find the app easy.
 
+## Transcript
+
+`/export` wasn't available in the Claude Code desktop app for this session, so the transcript comes from the raw session log that Claude Code keeps in `~/.claude/projects/`:
+
+- `transcripts/session-01.jsonl` is that raw log, copied unchanged.
+- `transcripts/session-01.md` is generated from it by `scripts/transcript-to-md.js`, with no edits. It has every prompt exactly as typed and every reply, in order, with times in UTC, and shows each tool call by name and input. Tool results and Claude's internal reasoning are only in the raw log.
+- `transcripts/subagents/` holds the logs of the two QA agents that wrote `tests/acceptance/`, copied unchanged.
+
+To generate the Markdown version again:
+
+```bash
+node scripts/transcript-to-md.js transcripts/session-01.jsonl transcripts/session-01.md
+```
+
 ## Repository layout
 
 The root of this repository is the `ahmad-mujtaba-calculator` package that the brief describes, so the layout matches, although the repository's name is different.

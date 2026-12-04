@@ -13,7 +13,7 @@ The user is a Program Delivery Manager completing this as a take-home assignment
 - Work in phases. At the end of each phase, summarize what was done and stop until the user says to continue.
 - Commit on `feat/training-roi-calculator` at the end of each phase, and again for changes made after a review. From phase 7, `main` is kept level with the feature branch, with Ahmad's go-ahead, so reviewers see the finished work.
 - Push every commit to `origin` straight after making it: the private GitHub repo `exists-with-zero/training-roi-calculator`, over SSH. Push the feature branch, and from phase 7 `main` too. The working folder is temporary, so the remote is the backup. (The user's rule since the phase 4 review. Until phase 7 it was the feature branch only.)
-- Never write anything in `transcripts/`. The user exports sessions there with `/export`.
+- Never write anything in `transcripts/`. Ahmad copies the session logs there (D-46).
 - Keep the app small. Anything not covered in this file is out of scope: add it to the backlog below and mention it, but don't build it.
 
 ### Phases
@@ -52,15 +52,16 @@ The user is a Program Delivery Manager completing this as a take-home assignment
      - Assumptions: the calculation's (A-1 to A-6), and how open questions in the brief were settled. The brief: "make a reasonable assumption and write it down in the README".
      - One line saying the repository root is the `ahmad-mujtaba-calculator` package the brief describes, so the layout matches even though the repo's name differs.
      - The live URL, added in phase 7.
+     - The transcript: what's in `transcripts/` and how it was made (D-46), added at Ahmad's request after the final code review.
 7. **Delivery:** `docs/delivery-notes.md` and a final review pack. The brief's packaging rules (phase 6 brief check):
    - The package is `firstname-lastname-calculator/`, with `README.md`, `src/`, `docs/app-roles.md`, `docs/jobs-to-be-done.md`, `docs/user-stories.md` and `transcripts/session-01.md`. The repository root is that package. The repo keeps its name, `training-roi-calculator`. Ahmad decided not to rename it, and the README says so in one line.
    - The brief wants a link "open to anyone who has the link", so the repo goes public. Reviewers see its default branch, so merging into `main` comes up here, and only with Ahmad's go-ahead.
-   - `transcripts/session-01.md` is Ahmad's export of this session. Claude never writes there. The brief's rules:
+   - `transcripts/session-01.md` is this session's transcript, made from the raw log (D-46). Claude never writes there. The brief's rules:
      - Send the export "as it is", "from the first message to the last".
      - "Remove any passwords, API keys or tokens, and change nothing else."
      - A summary "does not count as the transcript".
      - "Send the transcript of every session."
-   - This session was condensed several times, so check that the export starts at the first message. The full log under `~/.claude/projects/` does, and the brief names that place.
+   - This session was condensed several times. The raw log under `~/.claude/projects/` still starts at the first message, and the brief names that place, so the transcript is made from it (D-46).
    - The email is Ahmad's. It includes the link, the live URL if there is one, the AI tools and models, and roughly how long it took.
 
 ## Constraints
@@ -243,6 +244,14 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   - Both use only GitHub's own actions, not npm packages, so the no-dependencies rule still holds.
   - The live URL is https://exists-with-zero.github.io/training-roi-calculator/. Ahmad made the repository public, set `main` as the default branch and turned on Pages, and W-1 works there (2026-12-05).
   - On Pages the Content-Security-Policy comes only from the meta tag, so `frame-ancestors` doesn't apply there (D-40). The delivery notes say so.
+- **D-46 The transcript is made from the raw session log.** (Phase 7, after the final code review.)
+  - `/export` wasn't available in the Claude Code desktop app for this session, so:
+    - `transcripts/session-01.jsonl` is the raw log, copied unchanged from `~/.claude/projects/`.
+    - `transcripts/session-01.md` is made from it by `scripts/transcript-to-md.js`, with no edits. It has every typed prompt exactly as typed and every reply, in order, with times in UTC. Tool calls show their name and input, collapsed, and input text over 600 characters is cut, with the cut marked. Where the session was condensed, Claude Code's summary is included, collapsed. Tool results, Claude's reasoning and text the app added on its own (system reminders, skill instructions, subagents' messages) are only in the raw log.
+    - `transcripts/subagents/` holds the two QA agents' logs, copied unchanged.
+  - Ahmad copies the logs and runs the script as the very last step, after the session's last message. Claude never writes in `transcripts/`.
+  - The script uses only Node's built-in modules. It writes only to a `.md` file, so swapped arguments can't overwrite the raw log. `tests/transcript.test.js` covers it.
+  - Tried on the real log on 2026-12-05, with the output kept outside the repo: all 33 typed prompts and 136 replies appeared word for word, and the log was unchanged.
 
 There are no open proposals.
 
@@ -253,6 +262,7 @@ README.md                         Exactly what the brief lists (see phase 6)
 CLAUDE.md                         This file
 package.json                      Scripts only (start, test) and engines >=22. No dependencies.
 scripts/serve.js                  Local static server, Node built-ins only
+scripts/transcript-to-md.js       The raw session log to a Markdown transcript, Node built-ins only (D-46)
 src/index.html                    Structure only. Its only text is <title> (N-14), <noscript> (N-16) and the start hint (N-29)
 src/styles.css
 src/app.js                        Thin: passes events to view.js, writes the screen model into the page, moves focus (D-23)
@@ -273,6 +283,7 @@ tests/source-rules.test.js        Static checks on src/: BigInt only in exact.js
 tests/integration.test.js         Raw text to screen model through the real modules (phase 6)
 tests/smoke.test.js               Starts the server and checks every file loads (phase 6)
 tests/ac-coverage.test.js         Every criterion of an Implemented story has a test or a manual check (D-43, phase 6)
+tests/transcript.test.js          The transcript script (D-46)
 tests/acceptance/*.test.js        Acceptance tests written by the independent QA subagent (phase 6)
 tests/manual-checks.md            Checks that need a real browser, by AC ID (D-22)
 .claude/agents/qa-tester.md       The independent QA subagent: reads docs/ and CLAUDE.md only (phase 6)
@@ -285,7 +296,7 @@ docs/uat.md                       UAT scenarios; the user fills in results and s
 docs/delivery-notes.md            Phase 7: what was built, the evidence, what wasn't tested, limitations, next steps
 .github/workflows/test.yml        npm test on Node 22 and 24 on every push (D-45)
 .github/workflows/pages.yml       Publishes src/ to GitHub Pages when main changes (D-45)
-transcripts/                      The user's exported sessions. Claude doesn't write here.
+transcripts/                      The raw session log, its Markdown version and the QA agents' logs (D-46). Ahmad copies them in. Claude doesn't write here.
 ```
 
 The split of `src/` and the test files was settled in `docs/architecture.md`, approved in phase 3.
@@ -355,6 +366,7 @@ The user's view, from the phase 4 review: this is the best proof that the tests 
   - Before writing `docs/delivery-notes.md`, repeat this check on the final code, so the numbers match what's delivered.
   - **Repeated on the final code (2026-12-05),** the same way, with the whole working tree copied. None: 0 of 671 failed and 0 mismatches. A: 32 of 671 failed, with 1,603 mismatches in the 20,000-case random comparison (and 136 in QA's own 10,000-case test). B: 9 of 671 failed, with 2,995 mismatches (1,653 in QA's). The numbers differ from phase 4 because the suite and the random inputs have grown since. `docs/delivery-notes.md` uses these.
   - **Repeated again after the final code review (2026-12-05):** the same 32 and 9 failures, now of 676 tests, and the same mismatch counts.
+  - **Repeated once more with the transcript script's tests (D-46, 2026-12-05):** the same 32 and 9 failures, now of 691 tests, and the same mismatch counts.
 - **Node versions.** The 145 tests passed on Node 22.23.5 and Node 24.2.0. The user also ran them on Node 22 from the terminal.
 
 ### Phase 6 evidence (2026-12-04)
@@ -382,7 +394,7 @@ The user's view, from the phase 4 review: this is the best proof that the tests 
   - AC-47's fresh clone ran 559 tests, before the QA rerun's 110 were pushed, with Wi-Fi left on.
   - UAT-1 to UAT-7 passed, all run in Chrome, and Ahmad signed off both roles. UAT-6 used a Chrome Incognito window instead of a second browser.
   - Bugs found: one, the DevTools console errors from the CSP, already fixed in phase 5 (D-41). None in this round.
-- **Full suite:** 546 tests passed on Node 22.23.5 and Node 24.2.0 at the end of phase 6, 559 after AC-60 to AC-65 were added, 669 with the QA rerun, 671 after the wording fixes, and 676 after the final code review.
+- **Full suite:** 546 tests passed on Node 22.23.5 and Node 24.2.0 at the end of phase 6, 559 after AC-60 to AC-65 were added, 669 with the QA rerun, 671 after the wording fixes, 676 after the final code review, and 691 with the transcript script's tests (D-46).
 
 ## Backlog (agreed to be out of scope for now)
 

@@ -27,7 +27,7 @@ Time spent: about 5 hours in the Claude Code session, plus planning time beforeh
 
 ## Testing evidence
 
-All 676 automated tests pass on Node 22.23.5 and Node 24.2.0. A GitHub Actions workflow runs them on Node 22 and 24 on every push.
+All 691 automated tests pass on Node 22.23.5 and Node 24.2.0. A GitHub Actions workflow runs them on Node 22 and 24 on every push.
 
 **Why exact maths.** I asked for evidence rather than an assertion. A throwaway script compared ordinary JavaScript floating-point maths with exact maths over 300,000 random inputs of each kind:
 
@@ -48,9 +48,9 @@ The clearest case is W-3: total cost is exactly 108.385, which should show as 10
 
 | Planted bug | Tests that failed | Random comparison (20,000 cases) |
 |---|---|---|
-| None (the delivered code) | 0 of 676 | 0 mismatches |
-| A: negative values rounded the wrong way (halves toward zero, and some small negatives to -1) | 32 of 676 | 1,603 mismatches |
-| B: the payback note shown for a program with no benefit at all (W-8) | 9 of 676 | 2,995 mismatches |
+| None (the delivered code) | 0 of 691 | 0 mismatches |
+| A: negative values rounded the wrong way (halves toward zero, and some small negatives to -1) | 32 of 691 | 1,603 mismatches |
+| B: the payback note shown for a program with no benefit at all (W-8) | 9 of 691 | 2,995 mismatches |
 
 In phase 6, ten more bugs were planted for the six criteria added after QA (AC-60 to AC-65) and for the server. Every one was caught. Five of them failed only the new tests, which shows the new criteria were worth adding. Earlier, in phase 4, the unit tests were run against stub modules before the code was written, and all failed apart from three that check only the reference calculation.
 
