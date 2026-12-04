@@ -1,0 +1,212 @@
+# CLAUDE.md: Training ROI Calculator
+
+Read this before doing any work here. It records what the user has already decided. Don't reopen a decision unless the user asks. If something here looks wrong, raise it rather than working around it.
+
+## The product
+
+A small web app for Learning and Development (L&D) managers. They enter five figures about an online training program and get its first-year cost, benefit, ROI and payback period, so they can justify buying it to their finance team. A Finance Approver then checks those numbers.
+
+The user is a Program Delivery Manager completing this as a take-home assignment. They direct the work and review everything. Claude builds.
+
+## How we work
+
+- Work in phases. At the end of each phase, summarize what was done and stop until the user says to continue.
+- Commit on `feat/training-roi-calculator` at the end of each phase, and again for changes made after a review. Leave `main` untouched until the user says otherwise.
+- Never write anything in `transcripts/`. The user exports sessions there with `/export`.
+- Keep the app small. Anything not covered in this file is out of scope: add it to the backlog below and mention it, but don't build it.
+
+### Phases
+
+1. **Decisions and constraints:** this file.
+2. **Product docs:**
+   - `docs/product-brief.md`: one page covering the problem, success measures, priorities and non-goals.
+   - `docs/app-roles.md`
+   - `docs/jobs-to-be-done.md`
+   - `docs/user-stories.md`, with acceptance criteria.
+3. **Architecture:** `docs/architecture.md`, including the exact split of files in `src/` (see D-23).
+4. **Pure modules and unit tests.**
+5. **User interface.**
+6. **Verification:**
+   - Full unit test run.
+   - **Independent QA:** a QA subagent writes acceptance tests from the specs only. It reads `docs/` and this file, never `src/`.
+   - **Integration tests:** from raw input text to what the screen shows, through the real modules with nothing faked.
+   - **Smoke test:** starts the local server and checks that every file the page needs loads.
+   - **AC coverage check:** every AC ID has a test or a manual check.
+   - **Browser checks:** Chromium here, plus a checklist the user runs in Firefox and Safari.
+   - **`docs/uat.md`:** user acceptance test scenarios that the user runs and signs off. Claude writes the scenarios and leaves the results columns empty.
+   - **README.**
+7. **Delivery:** `docs/delivery-notes.md` and a final review pack.
+
+## Constraints
+
+From the brief:
+
+- Runs in current Chrome, Edge, Firefox and Safari.
+- Runs locally with no paid accounts, API keys, cloud services or internet connection.
+- Plain HTML, CSS and JavaScript ES modules. No frameworks. No npm dependencies or devDependencies.
+- Calculation and validation live in pure modules (no DOM, no globals, no side effects), unit tested with Node's built-in test runner (`node --test`).
+- Invalid input always shows a clear message. Never a crash, NaN, Infinity or a wrong result.
+
+Added since:
+
+- Node 22 or later (D-13).
+- Results must be right to the last displayed digit for every valid input, not only for the worked examples.
+  - Plain JavaScript floating-point maths fails this for about 1 in 60 inputs that include cents (see "Notes for the delivery write-up"). So the calculation uses exact integer arithmetic (D-17).
+  - Worked examples W-3 to W-5 are cases where floating-point maths gives the wrong answer. They stay as regression tests, but they don't prove the maths is right. The random comparison test does that (see "Testing rules").
+- Everything the screen shows comes from a pure function that can be tested without a browser (D-23).
+- No network requests, cookies, localStorage, analytics, web fonts or CDNs. Figures based on salaries never leave the browser.
+- Put user-visible text into the page with `textContent`, never `innerHTML`.
+- Meet WCAG 2.1 AA.
+
+## Formulas
+
+Implement these exactly as written. Don't add ramp-up, completion rates or discounting.
+
+| Output | Formula |
+|---|---|
+| Total cost | (license cost per learner + training hours per learner × hourly cost) × learners |
+| Annual benefit | hours saved per learner per month × 12 × hourly cost × learners |
+| Net benefit | annual benefit − total cost |
+| ROI % | net benefit ÷ total cost × 100 |
+| Payback period (months) | total cost ÷ (annual benefit ÷ 12) |
+
+## Decisions confirmed by the user
+
+- **D-01 Zero total cost.** If license cost and training hours are both 0, block the calculation with "Total cost must be more than 0 to calculate ROI."
+- **D-02 Zero benefit.** Allowed. ROI shows -100.0% and payback shows "Does not pay back".
+- **D-03 Payback over 12 months.** Show the figure with a note that it's beyond the one-year period. Finance will want to know.
+- **D-04 Assumptions.** Keep the formulas exactly as written, and list the assumptions behind them on screen. Label the results "Year 1". A completion-rate input is a later step (see the backlog).
+- **D-05 Input limits.**
+
+  | Field label | Minimum | Maximum | Format |
+  |---|---|---|---|
+  | Number of learners | 1 | 100,000 | Whole number |
+  | License cost per learner | 0 | 100,000 | Up to 2 decimal places |
+  | Training hours per learner | 0 | 1,000 | Up to 2 decimal places |
+  | Average employee cost per hour | More than 0 | 1,000 | Up to 2 decimal places |
+  | Hours saved per learner per month | 0 | 160 | Up to 2 decimal places |
+
+- **D-06 Number formats.** Accept commas only as proper thousands separators ("1,500", "12,345.67"). Reject "12,5" with "Use a dot for decimals, e.g. 12.5". Reject scientific notation ("1e3"), currency symbols ("£400") and negative numbers, each with a clear message.
+- **D-07 No currency.** Show plain amounts with thousands separators and no currency symbol anywhere. Field labels carry the unit ("per learner", "per hour"). The company is US-based and sells globally.
+- **D-08 Display.** Amounts to 2 decimal places, ROI and payback to 1. Negative numbers with a minus sign, never brackets. Round only for display, never partway through a calculation.
+- **D-09 Finance check.** A "How this was calculated" section shows each formula with the numbers the user entered. No print layout. Sharing and export are a later story, left out on purpose.
+- **D-10 Calculate button.** Results appear only when the user selects Calculate. Changing any input afterwards clears them.
+- **D-11 One program at a time.** Comparing programs is a later story.
+- **D-12 Running locally.** `package.json` has no dependencies and sets `"type": "module"`. `npm start` runs `scripts/serve.js`, a static server built only on Node's built-in modules, which listens on 127.0.0.1 and serves only `src/`. `npm test` runs `node --test`.
+- **D-13 Node 22 or later.**
+  - Node 20 reached end-of-life on 30 April 2026, so the user chose to require 22 or later rather than support it. Don't install Node 20.
+  - `package.json` sets `"engines": { "node": ">=22" }`, and the README states the requirement.
+  - This machine has Node 24 (and 23) but not 22, so tests here run on 24.
+- **D-14 App roles.** `docs/app-roles.md` describes the app's users (L&D Manager and Finance Approver), not the delivery team.
+- **D-15 Git.**
+  - One commit per phase.
+  - Commits use the email mujtaba7684@gmail.com, set in this repository's own git config (`git config --local`), not the global one. The author name comes from the global config.
+- **D-16 Rounding: half away from zero**, applied to the exact value.
+  - This matches Excel's ROUND, so the Finance Approver's spreadsheet agrees with the app.
+  - For positive numbers it's the same as rounding half up. For negative numbers, -0.125 becomes -0.13.
+- **D-17 Exact maths with BigInt fixed-point integers.**
+  - How it works:
+    - Input text is read digit by digit into whole numbers of hundredths, never through `parseFloat` or `Number`.
+    - Every input has at most 2 decimal places, so total cost, annual benefit and net benefit come out as exact whole numbers of ten-thousandths (0.0001).
+    - ROI and payback are kept as exact fractions (a numerator over a denominator) and rounded with integer division (D-16).
+    - Display text is built from those integers, so no floating-point number appears anywhere between the input and the screen. Checks such as "is total cost 0?" and "is payback over 12 months?" are exact.
+  - Keep it contained:
+    - All BigInt code lives in one small module, `src/exact.js`, with its own tests in `tests/exact.test.js`. No other module does arithmetic on BigInt values.
+    - Readable code, with a short comment on *why* wherever it isn't obvious.
+    - No cleverness beyond what the five formulas, rounding and display need.
+  - Why not the alternatives:
+    - **Integer cents** isn't exact enough. Partway through the formula there are fractions of a cent (0.75 hours × 32.99 = 24.7425), and rounding them to cents would mean rounding partway through the calculation, which D-08 rules out.
+    - **Floating-point maths with a better rounding function** can't be proven right. The value is already wrong before any rounding: total cost in W-3 is exactly 108.385, but floating-point maths computes 108.38499999999999. Workarounds such as `toPrecision(15)` or adding `Number.EPSILON` fix most cases, but not every case, and they fail on large amounts.
+    - **Plain integer Numbers instead of BigInt** run out of exact range. Rounding ROI at the maximum limits needs numbers of about 2 × 10^18, well above JavaScript's 9 × 10^15 safe-integer limit. BigInt has no limit and works in all four current browsers and in Node 22.
+- **D-18 US English** in the UI and docs ("license", "program"), because the company is US-based. The brief used British spelling.
+- **D-19 Same format everywhere.** Numbers look the same whatever the browser or its language setting: comma for thousands, dot for decimals, and a plain hyphen-minus for negative numbers, so figures paste into a spreadsheet as numbers.
+- **D-20 Payback note uses the exact value.** The over-12-months note appears whenever the exact payback is over 12 months (that is, total cost is more than annual benefit), even if the figure displays as "12.0".
+- **D-21 Very short payback.** A payback that would display as 0.0 shows "Less than 0.1 months" instead.
+- **D-22 Manual checks.** A criterion that only a person can check in a real browser (keyboard focus, screen reader behavior, cross-browser rendering) is covered by a check in `tests/manual-checks.md` with the same AC ID.
+- **D-23 Thin `app.js`.**
+  - Everything the screen shows comes from a pure function that can be tested in Node without a browser: result text, notes, error messages, the error summary, the working, the assumptions, and which sections are visible.
+  - `app.js` only reads the inputs, calls that function, writes the text it returns into the page, and moves focus.
+  - `docs/architecture.md` settles the exact file split.
+- **Worked examples.** W-1 and W-2, which the user checked by hand, must be in the tests. The full set is in `docs/user-stories.md`.
+
+There are no open proposals.
+
+## Folder layout
+
+```
+README.md                         How to run (Node 22 or later) and test; assumptions; known limitations
+CLAUDE.md                         This file
+package.json                      Scripts only (start, test) and engines >=22. No dependencies.
+scripts/serve.js                  Local static server, Node built-ins only
+src/index.html
+src/styles.css
+src/app.js                        Thin: reads inputs, writes what the pure view function returns, moves focus (D-23)
+src/roi.js                        Pure: validate inputs, calculate results
+src/exact.js                      Pure: exact decimal maths, the only module that uses BigInt (D-17)
+src/format.js                     Pure: format results for display
+tests/*.test.js                   Unit, integration, smoke and AC coverage tests (node --test), including exact.test.js
+tests/random-comparison.test.js   Random inputs checked against an independent exact calculation
+tests/acceptance/*.test.js        Acceptance tests written by the independent QA subagent (phase 6)
+tests/manual-checks.md            Checks that need a real browser, by AC ID (D-22)
+docs/product-brief.md             One page: problem, success measures, priorities, non-goals
+docs/app-roles.md
+docs/jobs-to-be-done.md
+docs/user-stories.md              Stories, acceptance criteria, worked examples, exact message wording
+docs/architecture.md
+docs/uat.md                       UAT scenarios; the user fills in results and signs off
+docs/delivery-notes.md            Phase 7
+transcripts/                      The user's exported sessions. Claude doesn't write here.
+```
+
+Files in `src/` and test file names stay provisional until `docs/architecture.md` is approved. D-17 (all BigInt code in one module) and D-23 (thin `app.js`) are fixed.
+
+## Testing rules
+
+- Every acceptance criterion in `docs/user-stories.md` has at least one test whose name starts with its ID, for example `test('AC-10: rejects "12,5" with the decimal-dot message', ...)`. An automated AC coverage check enforces this, and also fails if a test names an AC ID that doesn't exist.
+- The one exception (D-22): a criterion that can only be checked in a real browser gets a check with the same ID in `tests/manual-checks.md`.
+- Write the tests for a criterion before the code that makes them pass.
+- Name test files `*.test.js`. Run with no arguments, `node --test` finds files by name pattern, and it looks for a folder called `test/`, not `tests/`.
+- User-facing wording is defined once, in the message catalog in `docs/user-stories.md`. Code uses that wording exactly and tests check it.
+- Expected values in tests come from the worked examples or from hand calculation, never from running the code.
+- **Random comparison test** (`tests/random-comparison.test.js`):
+  - Generates at least 10,000 valid input sets from a fixed seed, so every run is the same and any failure can be reproduced. A failure prints the seed and the inputs.
+  - Covers the full input limits, weighted toward edge cases: 0, the maximums, whole numbers, cents, and results that land exactly on a half cent or half a tenth.
+  - Checks every displayed result, the payback note and "Does not pay back" against a reference calculation written separately in the test file.
+  - The reference must not share code with the app. It uses exact fractions rather than fixed-point integers, follows the formulas literally as written in the brief (including the "÷ 12" and "× 100" steps), and uses its own rounding routine.
+  - The reference is first checked against the hand-verified worked examples, so a mistake shared by both implementations would show up there.
+- **Independent QA tests** (`tests/acceptance/`):
+  - The QA subagent works only from `docs/` and this file, and never reads `src/`.
+  - If one of its tests fails, fix the code. If the spec itself is wrong, change it only with the user's agreement. Never edit a QA test to make it pass.
+
+## Notes for the delivery write-up
+
+These are why D-17 exists. Use them in `docs/delivery-notes.md` (phase 7) and the README.
+
+- **Method (2026-12-04).** A throwaway script, which the user chose not to keep in the repo:
+  - It generated 300,000 random valid input sets of each kind from a fixed seed.
+  - It calculated the five results two ways: plain JavaScript numbers rounded with `Intl.NumberFormat`, and exact BigInt maths rounded half away from zero.
+  - It compared the text each would display.
+  - Cases where total cost or annual benefit was 0 were skipped.
+- **Results:**
+
+  | Inputs | Cases with at least one wrong figure | Which figures |
+  |---|---|---|
+  | Amounts and hours to the cent: learners 1–500, license 0–499.99, training hours 0–39.99, hourly cost 0–119.99, hours saved 0.01–10.00 | 4,855 of 299,971 (1.6%) | 1,979 total cost, 3,351 net benefit, 3 ROI, 3 payback |
+  | Whole numbers only | 6 of 299,988 | All ROI |
+  | Quarter hours, whole-number rates | 10 of 299,997 | All ROI |
+
+- **The clearest example (W-3):** 2 learners, license 29.45, 0.75 training hours, 32.99 per hour.
+  - Total cost is exactly 108.385, which should display as 108.39.
+  - Floating-point maths computes 108.38499999999999 and displays 108.38, a cent short, before any rounding choice comes into it.
+- **Other cases:**
+  - W-4 has an exact ROI of 91.25%, which floating-point maths displays as 91.2% instead of 91.3%.
+  - W-5 has an exact payback of 0.65 months, which floating-point maths displays as 0.6 instead of 0.7.
+- **Cross-check.** The worked examples' expected values were confirmed by two separate exact implementations: JavaScript BigInt and Python's `fractions` module.
+
+## Backlog (agreed to be out of scope for now)
+
+- Completion-rate input, and ramp-up time before benefits start
+- Sharing, export or a print layout
+- Comparing programs side by side
+- Choosing a currency
+- Saving inputs between visits
