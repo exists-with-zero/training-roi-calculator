@@ -101,10 +101,17 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   - **Before delivery, the full test run must pass on actual Node 22.** The user's requirement, from the phase 2 review. The method:
     - Use the official nodejs.org build: `node-v22.23.5-darwin-arm64.tar.xz` from `https://nodejs.org/dist/latest-v22.x/`, 25.9 MB.
     - Check it against the SHA-256 published in `SHASUMS256.txt`: `d0c68c321161bb2c6483efea9a343010dea8e5e7f60d73c6a7eba140016d662f`.
-    - Unpack it outside the repo and run it by full path, for example `PATH=<node22>/bin:$PATH npm test`. Don't add it to the shell profile.
-    - To remove it, delete its folder.
+    - Downloaded on 2026-12-04 with the user's go-ahead. The checksum matched. Unpacked to `~/.local/opt/node-v22.23.5-darwin-arm64`, outside the repo. It isn't on PATH and isn't in the shell profile, so the default `node` is still Homebrew's 24. To remove it, delete that folder.
+    - Run the tests on Node 22 with:
+
+      ```bash
+      PATH="$HOME/.local/opt/node-v22.23.5-darwin-arm64/bin:$PATH" npm test
+      ```
+
+    - From phase 4 on, run every test pass on both Node 22 and Node 24, so problems specific to 22 show up early rather than at delivery.
+    - Checked on both versions with a throwaway project: `npm test` (`node --test` with no arguments) finds `tests/*.test.js`, skips other files in `tests/`, and runs ES modules that use BigInt.
+    - Don't parse the test runner's output. When its output goes to a pipe, Node 22 prints TAP and Node 24 prints its "spec" format. The AC coverage check reads test names from the test files instead.
     - Not Homebrew `node@22`: installing it would also upgrade 8 shared libraries used by other tools here (openssl@3, icu4c@78, libuv and others). Not `nvm` or another version manager: they change the shell profile.
-    - Download only with the user's go-ahead. Once it's available, run the tests on both Node 22 and 24 from phase 4 on, so problems specific to 22 show up early rather than at delivery.
 - **D-14 App roles.** `docs/app-roles.md` describes the app's users (L&D Manager and Finance Approver), not the delivery team.
 - **D-15 Git.**
   - One commit per phase.
