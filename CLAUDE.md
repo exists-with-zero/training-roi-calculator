@@ -189,6 +189,8 @@ tests/format.test.js
 tests/text.test.js
 tests/view.test.js
 tests/random-comparison.test.js   Random inputs checked against an independent exact calculation
+tests/fixtures/worked-examples.js W-1 to W-12, typed by hand from docs/user-stories.md (not a test file)
+tests/fixtures/catalog.js         Reads wording and working from docs/user-stories.md for the tests (not a test file)
 tests/source-rules.test.js        Static checks on src/: BigInt only in exact.js; no innerHTML, Intl, network or storage
 tests/integration.test.js         Raw text to screen model through the real modules (phase 6)
 tests/smoke.test.js               Starts the server and checks every file loads (phase 6)

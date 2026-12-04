@@ -1,0 +1,13 @@
+{
+  "name": "training-roi-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Year 1 cost, benefit, ROI and payback for an online training program. Runs locally with no dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

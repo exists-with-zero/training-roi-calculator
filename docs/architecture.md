@@ -39,7 +39,7 @@ These are everything each module exports.
 ### exact.js
 
 - `compare(a, b)` returns -1, 0 or 1. Both arguments are decimal strings.
-- `calculate(values)` takes the five decimal strings from `validateAll` and returns:
+- `calculate(values)` takes the five decimal strings from `validateAll` (anything else throws) and returns:
 
   ```
   totalCost, annualBenefit, netBenefit:  { exact: '108.385', rounded: '108.39' }
@@ -53,7 +53,7 @@ These are everything each module exports.
 
 ### validate.js
 
-- `FIELDS`: the five fields in order, each with its key, minimum, maximum and whether it must be a whole number. This is the only place the limits live.
+- `FIELDS`: the five fields in order, each with its key, minimum, maximum, whether it must be a whole number, and the message for a value below the minimum (M-08 or M-09). This is the only place the limits live. "More than 0" is stored as a minimum of 0.01.
 - `validateField(key, text)` returns `{ value: '1500' }` or `{ error: 'M-04' }`.
 - `validateAll(texts)` returns `{ values }` or `{ errors }`. Errors are keyed by field. M-11 goes on `licenseCost` (D-01).
 
@@ -63,7 +63,9 @@ These are everything each module exports.
 
 ### text.js
 
-- `LABELS`, `HINTS`, `TEXT` (the N- texts), `ASSUMPTIONS` and `FORMULAS`.
+- `LABELS`, `NAMES` ({name} in messages), `HINTS`, `MESSAGES` (the M- templates), `TEXT` (the N- texts), `RESULT_LABELS` (N-04 split into five), `ASSUMPTIONS` and `FORMULAS`.
+- `FRAGMENTS`: wording the criteria define but the catalog doesn't number, such as "{value} months" and "(shown as …)".
+- `fill(template, values)` fills in placeholders, and throws rather than leave one empty.
 - `message(id, fieldKey, maximum)` returns the full sentence for an M- message.
 
 ### view.js
@@ -111,21 +113,21 @@ Two traces:
 ## Where the wording lives
 
 - **`text.js` is the only file with user-facing text.** `validate.js` returns message IDs and `view.js` looks up the words. `index.html` holds only `<title>` and `<noscript>`, which must exist before JavaScript runs.
-- **`text.test.js` keeps the docs and the code in step.** It reads the catalog in `user-stories.md` and checks every M-, N- and A- text in `text.js`, and those two static texts, character for character.
+- **`text.test.js` keeps the docs and the code in step.** It reads the catalog in `user-stories.md` and checks every M-, N- and A- text in `text.js` character for character, and from phase 5 the two static texts in `index.html` too.
 
 ## Testing
 
-`npm test` runs everything, on Node 22 and on Node 24. Every test name starts with its AC ID.
+`npm test` runs everything, on Node 22 and on Node 24. Each test name starts with the AC ID it checks, or with a D- ID or "Catalog:". Expected values come from the docs, through `tests/fixtures/`.
 
 | Test file | What it tests | ACs |
 |---|---|---|
-| `exact.test.js` | `compare`. `calculate` on W-1 to W-12: exact and rounded values and both flags, including W-8 (`netIsNegative` true, `paybackOver12` false). Half away from zero, including negatives. Never '-0'. Rejects malformed strings | AC-01, AC-05 |
-| `validate.test.js` | Every field-by-case table, which message wins when several apply, M-11 | AC-07 to AC-22, AC-32 |
-| `format.test.js` | Grouping, padding, negatives. The same output when the default locale is German | AC-03, AC-04 |
-| `text.test.js` | `text.js` and the two static texts in `index.html` match the catalog | Keeps every wording AC honest |
-| `view.test.js` | State changes and the screen model. A named W-8 test: warning yes, "Does not pay back", no note. The announcement texts, with N-09 announced only once | AC-02, AC-03, AC-23, AC-25, AC-26, AC-28 to AC-31, AC-33 to AC-37, AC-40, AC-44 |
+| `exact.test.js` | `compare`. `calculate` on W-1 to W-12: exact and rounded values and both flags, including W-8 (`netIsNegative` true, `paybackOver12` false). Half away from zero, including negatives. Never '-0'. Rejects malformed strings | AC-01, AC-03, AC-05, AC-12, AC-22, AC-25, AC-26, AC-33, AC-34 |
+| `validate.test.js` | Every field-by-case table, which message wins when several apply, M-11, never throwing | AC-01, AC-07 to AC-24, AC-32 |
+| `format.test.js` | Grouping, padding, negatives, exact amounts kept whole. The same output when the default locale is German | AC-03, AC-04, AC-29 |
+| `text.test.js` | `text.js` matches the catalog; messages never come back half filled. From phase 5, the two static texts in `index.html` too | AC-07, AC-12, AC-14, AC-16, AC-17, AC-24, and every wording AC through the catalog |
+| `view.test.js` | State changes and the screen model. A named W-8 test: warning yes, "Does not pay back", no note. The announcement texts, with N-09 announced only once | AC-01 to AC-03, AC-23 to AC-26, AC-28 to AC-37, AC-40, AC-44 |
 | `random-comparison.test.js` | At least 10,000 seeded inputs against an independent reference that uses exact fractions, including the warning and note flags | AC-06 |
-| `source-rules.test.js` | Static checks on `src/`: BigInt only in `exact.js`; no `innerHTML`, `Intl`, `toLocaleString` or `parseFloat`; no fetch, storage or cookies | AC-50 (also enforces D-17 and D-19) |
+| `source-rules.test.js` | Static checks on `src/`: BigInt only in `exact.js`; no `innerHTML`, `Intl`, `toLocaleString` or `parseFloat`; pure modules stay pure; imports go one way; no fetch, storage or cookies | AC-50 (also enforces D-17, D-19 and D-23) |
 | `integration.test.js` (phase 6) | Raw text to screen model through the real modules: W-1 to W-12, plus a sweep of valid and invalid text that looks for NaN, Infinity, null or empty values | AC-01, AC-24 |
 | `smoke.test.js` (phase 6) | Starts `serve.js`. Every file loads with the right type. 404 outside `src/`. Listens on 127.0.0.1 only. Moves to the next port when the first is busy. `package.json` has no dependencies and requires Node 22 or later | AC-47, AC-48, AC-49 |
 | `ac-coverage.test.js` (phase 6) | Every AC has a test or a manual check, and no test names an unknown AC | AC-51 |
