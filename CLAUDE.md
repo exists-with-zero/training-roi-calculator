@@ -73,7 +73,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 
 ## Decisions confirmed by the user
 
-- **D-01 Zero total cost.** If license cost and training hours are both 0, block the calculation with "Total cost must be more than 0 to calculate ROI" (M-11 in `docs/user-stories.md`).
+- **D-01 Zero total cost.** If license cost and training hours are both 0, block the calculation with "Total cost must be more than 0. Enter a license cost or training hours." (M-11 in `docs/user-stories.md`). The message shows under License cost per learner, the first of the two fields that can fix it. It says how to fix the problem, because the brief's second priority is that every rejected input says what to do instead. (Wording changed after the phase 2 review.)
 - **D-02 Zero benefit.** Allowed. ROI shows -100.0% and payback shows "Does not pay back".
 - **D-03 Payback over 12 months.** Show the figure with a note that it's beyond the one-year period. Finance will want to know.
 - **D-04 Assumptions.** Keep the formulas exactly as written, and list the assumptions behind them on screen. Label the results "Year 1". A completion-rate input is a later step (see the backlog).

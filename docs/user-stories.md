@@ -49,7 +49,7 @@ A field shows at most one message: the first in this table that applies, top to 
 | M-08 | Field 1 is below 1 | Number of learners must be at least 1 |
 | M-09 | Field 4 is 0 | Average employee cost per hour must be more than 0 |
 | M-10 | The value is over the maximum | {Label} must be {maximum} or less |
-| M-11 | All five fields pass, but license cost and training hours are both 0 | Total cost must be more than 0 to calculate ROI |
+| M-11 | All five fields pass, but license cost and training hours are both 0 | Total cost must be more than 0. Enter a license cost or training hours. |
 | M-12 | Heading of the error summary | There is a problem |
 
 {maximum} is written with commas between thousands: 100,000 · 1,000 · 160.
@@ -470,7 +470,7 @@ As a finance approver, I want to see each formula with the numbers that were ent
 As a finance approver, I want a zero cost or a zero benefit to produce a plain statement instead of a meaningless number, so that I'm never asked to check a figure like Infinity% or 0.0 months.
 
 - **AC-32 Zero total cost** (Automated). Given all five fields pass and license cost and training hours are both 0 (for example, W-1 with license cost 0 and training hours 0), when I select Calculate:
-  - "Total cost must be more than 0 to calculate ROI" (M-11) shows under License cost per learner and in the error summary.
+  - "Total cost must be more than 0. Enter a license cost or training hours." (M-11) shows under License cost per learner, and the same text shows in the error summary.
   - No results show.
   - License cost 0 on its own (W-9) is fine, and so is training hours 0 on its own (50 · 400 · 0 · 40 · 2 gives a total cost of 20,000.00).
 - **AC-33 Zero benefit** (Automated). Given hours saved is 0 (W-8):
