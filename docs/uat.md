@@ -1,6 +1,6 @@
 # User acceptance testing
 
-These scenarios check that the calculator does the jobs in `jobs-to-be-done.md` for both roles in `app-roles.md`. Ahmad runs each one, acting as the role it names, and fills in the results and the sign-off. Claude wrote the scenarios and left every result empty.
+These scenarios check that the calculator does the jobs in `jobs-to-be-done.md` for both roles in `app-roles.md`. Claude wrote the scenarios. Ahmad ran them, acting as the role each one names, and recorded the results and the sign-off.
 
 **What this shows, and what it doesn't.** Ahmad directed the build and knows the app. So these scenarios show that the flows work as specified, from start to finish, the way each role would use them. They aren't evidence that first-time users find the app easy: that needs testing with real L&D managers and finance approvers, which is a next step (see `product-brief.md`).
 

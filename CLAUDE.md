@@ -11,8 +11,8 @@ The user is a Program Delivery Manager completing this as a take-home assignment
 ## How we work
 
 - Work in phases. At the end of each phase, summarize what was done and stop until the user says to continue.
-- Commit on `feat/training-roi-calculator` at the end of each phase, and again for changes made after a review. Leave `main` untouched until the user says otherwise.
-- Push every commit to `origin` straight after making it: the private GitHub repo `exists-with-zero/training-roi-calculator`, over SSH. Push only the feature branch, never `main`. The working folder is temporary, so the remote is the backup. (The user's rule since the phase 4 review.)
+- Commit on `feat/training-roi-calculator` at the end of each phase, and again for changes made after a review. From phase 7, `main` is kept level with the feature branch, with Ahmad's go-ahead, so reviewers see the finished work.
+- Push every commit to `origin` straight after making it: the private GitHub repo `exists-with-zero/training-roi-calculator`, over SSH. Push the feature branch, and from phase 7 `main` too. The working folder is temporary, so the remote is the backup. (The user's rule since the phase 4 review. Until phase 7 it was the feature branch only.)
 - Never write anything in `transcripts/`. The user exports sessions there with `/export`.
 - Keep the app small. Anything not covered in this file is out of scope: add it to the backlog below and mention it, but don't build it.
 
@@ -237,6 +237,11 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   - S-7 is AC-52 to AC-55, and S-8 is AC-56 to AC-59. Both stories are marked Not implemented, and their criteria describe the planned behavior.
   - Their open questions are settled with assumptions stated in `docs/user-stories.md`, for Ahmad to review. Proposed wording joins the catalog only when a story is built.
   - Not tested (D-43).
+- **D-45 Automated test runs and the live site.** (Phase 7.)
+  - `.github/workflows/test.yml` runs `npm test` on Node 22 and Node 24 on every push, to any branch.
+  - `.github/workflows/pages.yml` runs the tests and then publishes `src/`, and nothing else, to GitHub Pages whenever `main` changes. It can also be started by hand. It's skipped while the repository is private, because Pages needs a public repository on GitHub's free plan.
+  - Both use only GitHub's own actions, not npm packages, so the no-dependencies rule still holds.
+  - On Pages the Content-Security-Policy comes only from the meta tag, so `frame-ancestors` doesn't apply there (D-40). The delivery notes say so.
 
 There are no open proposals.
 
@@ -276,7 +281,9 @@ docs/jobs-to-be-done.md
 docs/user-stories.md              Stories, acceptance criteria, worked examples, exact message wording
 docs/architecture.md              Files in src/, public functions, data flow, which tests cover which ACs
 docs/uat.md                       UAT scenarios; the user fills in results and signs off
-docs/delivery-notes.md            Phase 7
+docs/delivery-notes.md            Phase 7: what was built, the evidence, what wasn't tested, limitations, next steps
+.github/workflows/test.yml        npm test on Node 22 and 24 on every push (D-45)
+.github/workflows/pages.yml       Publishes src/ to GitHub Pages when main changes (D-45)
 transcripts/                      The user's exported sessions. Claude doesn't write here.
 ```
 
@@ -345,6 +352,7 @@ The user's view, from the phase 4 review: this is the best proof that the tests 
     | B: the W-8 trap. The payback note was driven by "cost is more than benefit" alone, so a program with no benefit got the note | 4 of 145, including both tests named for the W-8 trap | 3,314 mismatches, exactly the cases with 0 hours saved |
 
   - Before writing `docs/delivery-notes.md`, repeat this check on the final code, so the numbers match what's delivered.
+  - **Repeated on the final code (2026-12-05),** the same way, with the whole working tree copied. None: 0 of 671 failed and 0 mismatches. A: 32 of 671 failed, with 1,603 mismatches in the 20,000-case random comparison (and 136 in QA's own 10,000-case test). B: 9 of 671 failed, with 2,995 mismatches (1,653 in QA's). The numbers differ from phase 4 because the suite and the random inputs have grown since. `docs/delivery-notes.md` uses these.
 - **Node versions.** The 145 tests passed on Node 22.23.5 and Node 24.2.0. The user also ran them on Node 22 from the terminal.
 
 ### Phase 6 evidence (2026-12-04)

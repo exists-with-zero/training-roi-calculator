@@ -1,0 +1,27 @@
+# Runs every automated test on Node 22 and Node 24 (D-13), on every push to
+# any branch. There is nothing to install: the app has no dependencies.
+name: Tests
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: npm test on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          # No lock file and no dependencies, so nothing to cache.
+          package-manager-cache: false
+      - run: node --version
+      - run: npm test

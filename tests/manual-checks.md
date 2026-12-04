@@ -40,7 +40,7 @@ Record the versions checked (Chrome: ⋮ > Help > About Google Chrome; Safari: S
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
 | Version | 158.0.8127.38 (arm64, macOS) | Not tested | Not tested |
-| Every check below passes | | | |
+| Every check below passes | Pass, except the checks marked Not done | | |
 
 ## D-41 No console errors with the developer tools open
 
@@ -315,8 +315,8 @@ Expected:
 | | Result | Notes |
 |---|---|---|
 | Node version (`node --version`) | v24.2.0 | Fresh clone from GitHub. |
-| `npm test` | Pass | 559 passed, 0 failed. |
-| `npm start` and the page | Pass | Moved to 127.0.0.1:8081 because 8080 was busy. W-1 correct. Wi-Fi was left on. |
+| `npm test` | Pass | 559 passed, 0 failed. The clone was made before the QA rerun, so it ran 559 tests; the delivered code has 671. |
+| `npm start` and the page | Pass | Moved to 127.0.0.1:8081 because 8080 was busy. W-1 correct. Wi-Fi was left on, so Wi-Fi off: Not done. |
 
 ## D-30 Before the calculator starts
 

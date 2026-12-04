@@ -65,17 +65,23 @@ npm test
 This runs every automated test with Node's built-in test runner. They include:
 
 - **Unit tests** for each module in `src/`.
-- **A random comparison test:** over 10,000 random inputs, from a fixed seed, checked against a separate exact calculation.
+- **A random comparison test:** 20,000 random inputs, from a fixed seed, checked against a separate exact calculation.
 - **Integration tests:** from text typed into the fields to what the screen shows, through the real modules.
 - **A smoke test** that starts the server and checks that every file loads, and that nothing outside `src/` is served.
 - **Acceptance tests** in `tests/acceptance/`, written by an independent QA agent from the docs alone, without seeing the code.
 - **A coverage check:** every acceptance criterion of a story marked Implemented has its test or manual check.
 
-Checks that need a person in a browser, such as keyboard use and screen reader announcements, are in `tests/manual-checks.md`. User acceptance test scenarios are in `docs/uat.md`.
+GitHub Actions also runs `npm test` on Node 22 and Node 24 on every push.
+
+Checks that need a person in a browser, such as keyboard use and screen reader announcements, are in `tests/manual-checks.md`. User acceptance test scenarios are in `docs/uat.md`. What was tested, and what wasn't, is summed up in `docs/delivery-notes.md`.
 
 ## AI tool and model
 
-The Claude Code desktop app, with Claude Opus 5.5. It wrote all the code, tests and documents, under my direction and review. The acceptance tests in `tests/acceptance/` were written by a separate Claude Code subagent on the same model, given only the docs and `CLAUDE.md`. `CLAUDE.md` records the decisions I made along the way.
+The Claude Code desktop app, with Claude Opus 5.5. It wrote all the code, tests and documents, under my direction and review.
+
+I used two AI tools: Claude Code to write all the code, and Claude (claude.ai) to talk through options and review the output. Both the technical and the business direction were mine: who the app is for, what it must do, the architecture, the decisions and what to fix.
+
+The acceptance tests in `tests/acceptance/` were written by a separate Claude Code subagent on the same model, given only the docs and `CLAUDE.md`. `CLAUDE.md` records the decisions I made along the way.
 
 ## Code changed by hand
 
