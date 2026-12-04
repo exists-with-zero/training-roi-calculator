@@ -1,4 +1,4 @@
-// Worked examples W-1 to W-12, typed by hand from docs/user-stories.md.
+// Worked examples W-1 to W-14, typed by hand from docs/user-stories.md.
 // Nothing here was produced by running the app's code.
 //
 // typed:   the inputs as the doc writes them, i.e. what a person types.
@@ -6,6 +6,7 @@
 // exact:   the exact amounts, written without trailing zeros.
 // rounded: the rounded figures before thousands separators are added.
 // shown:   the results exactly as the screen shows them.
+// blocked: for W-14 only, the message shown instead of results (D-33).
 
 export const FIELD_ORDER = ['learners', 'licenseCost', 'trainingHours', 'hourlyCost', 'hoursSaved'];
 
@@ -132,6 +133,27 @@ export const WORKED_EXAMPLES = [
     warning: true,
     note: true,
   },
+  {
+    id: 'W-13',
+    typed: fields(['1', '0', '0.5', '0.01', '1']),
+    values: fields(['1', '0', '0.5', '0.01', '1']),
+    exact: { totalCost: '0.005', annualBenefit: '0.12', netBenefit: '0.115' },
+    rounded: { totalCost: '0.01', annualBenefit: '0.12', netBenefit: '0.12', roi: '2300.0', payback: '0.5' },
+    shown: { totalCost: '0.01', annualBenefit: '0.12', netBenefit: '0.12', roi: '2,300.0%', payback: '0.5 months' },
+    warning: false,
+    note: false,
+  },
+  {
+    id: 'W-14',
+    typed: fields(['1', '0', '0.01', '0.01', '0.01']),
+    values: fields(['1', '0', '0.01', '0.01', '0.01']),
+    exact: { totalCost: '0.0001' },
+    rounded: { totalCost: '0.00' },
+    blocked: 'M-11',
+  },
 ];
 
 export const byId = (id) => WORKED_EXAMPLES.find((w) => w.id === id);
+
+// The examples that get results: all but W-14.
+export const WITH_RESULTS = WORKED_EXAMPLES.filter((w) => !w.blocked);

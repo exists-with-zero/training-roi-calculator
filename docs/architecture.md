@@ -13,8 +13,8 @@ How the calculator is split into files, what each one does, and how each is test
 
 | File | Does | Doesn't |
 |---|---|---|
-| `text.js` | All wording: labels, hints, M-01 to M-12, N-01 to N-18, A-1 to A-6, the formulas in words | Any logic beyond filling in {Label}, {name} and {maximum} |
-| `validate.js` | Checks the five raw texts against D-05 and D-06. Returns clean decimal strings, or one message ID per field, including M-11 | Wording, arithmetic (it asks `exact.js` to compare), the page |
+| `text.js` | All wording: labels, hints, M-01 to M-12, N-01 to N-28, A-1 to A-6 | Any logic beyond filling in placeholders such as {Label} and {value} |
+| `validate.js` | Checks the five raw texts against D-05 and D-06. Returns clean decimal strings, or one message ID per field, including M-11 | Wording, arithmetic (it asks `exact.js` to compare and for the total cost), the page |
 | `exact.js` | The five formulas, exactly, with BigInt. Rounding half away from zero (D-16). Comparing two values | Reading user text, commas, wording, the page |
 | `format.js` | Thousands separators and decimal padding: "40000.00" → "40,000.00" | Rounding, wording, `Intl` or the browser's locale |
 | `view.js` | State changes (typing, Calculate, Clear all) and the screen model: every text, value, visibility flag and announcement | The page, arithmetic |
@@ -28,7 +28,7 @@ Imports go one way only:
 
 - `app.js` imports `view.js`.
 - `view.js` imports `validate.js`, `exact.js`, `format.js` and `text.js`.
-- `validate.js` imports `exact.js`, but only for `compare`.
+- `validate.js` imports `exact.js`, but only for `compare` and `totalCost`.
 
 Field keys: `learners`, `licenseCost`, `trainingHours`, `hourlyCost`, `hoursSaved`.
 
@@ -39,7 +39,8 @@ These are everything each module exports.
 ### exact.js
 
 - `compare(a, b)` returns -1, 0 or 1. Both arguments are decimal strings.
-- `calculate(values)` takes the five decimal strings from `validateAll` (anything else throws) and returns:
+- `totalCost(values)` returns total cost alone, as `{ exact, rounded }`. `validateAll` uses it to block a total cost that would show as 0.00 (M-11, D-33).
+- `calculate(values)` takes the five decimal strings from `validateAll` (anything else throws, and so does a total cost that would show as 0.00) and returns:
 
   ```
   totalCost, annualBenefit, netBenefit:  { exact: '108.385', rounded: '108.39' }
@@ -55,7 +56,7 @@ These are everything each module exports.
 
 - `FIELDS`: the five fields in order, each with its key, minimum, maximum, whether it must be a whole number, and the message for a value below the minimum (M-08 or M-09). This is the only place the limits live. "More than 0" is stored as a minimum of 0.01.
 - `validateField(key, text)` returns `{ value: '1500' }` or `{ error: 'M-04' }`.
-- `validateAll(texts)` returns `{ values }` or `{ errors }`. Errors are keyed by field. M-11 goes on `licenseCost` (D-01).
+- `validateAll(texts)` returns `{ values }` or `{ errors }`. Errors are keyed by field. When every field passes but total cost would show as 0.00, M-11 goes on `licenseCost` (D-01, D-33).
 
 ### format.js
 
@@ -63,8 +64,8 @@ These are everything each module exports.
 
 ### text.js
 
-- `LABELS`, `NAMES` ({name} in messages), `HINTS`, `MESSAGES` (the M- templates), `TEXT` (the N- texts), `RESULT_LABELS` (N-04 split into five), `ASSUMPTIONS` and `FORMULAS`.
-- `FRAGMENTS`: wording the criteria define but the catalog doesn't number, such as "{value} months" and "(shown as …)".
+- `LABELS`, `NAMES` ({name} in messages), `HINTS`, `MESSAGES` (the M- templates), `TEXT` (N-01 to N-28), `RESULT_LABELS` (N-04 split into five), `FORMULAS` (N-24 to N-28, keyed by result) and `ASSUMPTIONS`.
+- N-19 to N-23 are small templates, such as "{value} months" and "{exact} (shown as {rounded})". `view.js` fills them in by ID like any other text (D-36).
 - `fill(template, values)` fills in placeholders, and throws rather than leave one empty.
 - `message(id, fieldKey, maximum)` returns the full sentence for an M- message.
 
@@ -83,7 +84,7 @@ These are everything each module exports.
                          working: { heading, blocks: [{ title, lines }], note },
                          assumptions: { heading, items } }
   focus:        null | 'errorSummary' | a field key              one-shot
-  announce:     null | N-17 (+ N-05) | N-09 | N-18               one-shot (D-31)
+  announce:     null | N-17 | N-23 | N-09 | N-18                 one-shot (D-31)
   ```
 
 Before the first Calculate, `results` and `notice` are both null, so the results area is empty (D-30). The working is an ordinary section, always shown with the results, not a collapsible `<details>` (D-32).
@@ -121,14 +122,14 @@ Two traces:
 
 | Test file | What it tests | ACs |
 |---|---|---|
-| `exact.test.js` | `compare`. `calculate` on W-1 to W-12: exact and rounded values and both flags, including W-8 (`netIsNegative` true, `paybackOver12` false). Half away from zero, including negatives. Never '-0'. Rejects malformed strings | AC-01, AC-03, AC-05, AC-12, AC-22, AC-25, AC-26, AC-33, AC-34 |
-| `validate.test.js` | Every field-by-case table, which message wins when several apply, M-11, never throwing | AC-01, AC-07 to AC-24, AC-32 |
+| `exact.test.js` | `compare`. `totalCost`, including W-13 and W-14. `calculate` on W-1 to W-13: exact and rounded values and both flags, including W-8 (`netIsNegative` true, `paybackOver12` false). Half away from zero, including negatives. Never '-0'. Rejects malformed strings | AC-01, AC-03, AC-05, AC-12, AC-22, AC-25, AC-26, AC-33, AC-34 |
+| `validate.test.js` | Every field-by-case table, which message wins when several apply, when M-04 applies (D-35), M-11 including W-14 and the 0.005 boundary, never throwing | AC-01, AC-07 to AC-24, AC-32 |
 | `format.test.js` | Grouping, padding, negatives, exact amounts kept whole. The same output when the default locale is German | AC-03, AC-04, AC-29 |
-| `text.test.js` | `text.js` matches the catalog; messages never come back half filled. From phase 5, the two static texts in `index.html` too | AC-07, AC-12, AC-14, AC-16, AC-17, AC-24, and every wording AC through the catalog |
-| `view.test.js` | State changes and the screen model. A named W-8 test: warning yes, "Does not pay back", no note. The announcement texts, with N-09 announced only once | AC-01 to AC-03, AC-23 to AC-26, AC-28 to AC-37, AC-40, AC-44 |
-| `random-comparison.test.js` | At least 10,000 seeded inputs against an independent reference that uses exact fractions, including the warning and note flags | AC-06 |
+| `text.test.js` | `text.js` matches the catalog, N-19 to N-28 included; messages never come back half filled. From phase 5, the two static texts in `index.html` too | AC-07, AC-12, AC-14, AC-16, AC-17, AC-24, and every wording AC through the catalog |
+| `view.test.js` | State changes and the screen model. A named W-8 test: warning yes, "Does not pay back", no note. The warning with net benefit shown as 0.00 (D-34). The announcement texts, with N-09 announced only once | AC-01 to AC-03, AC-23 to AC-26, AC-28 to AC-37, AC-40, AC-44 |
+| `random-comparison.test.js` | At least 10,000 seeded valid inputs against an independent reference that uses exact fractions, including the warning and note flags. Inputs whose total cost would show as 0.00 must get M-11 | AC-06 |
 | `source-rules.test.js` | Static checks on `src/`: BigInt only in `exact.js`; no `innerHTML`, `Intl`, `toLocaleString` or `parseFloat`; pure modules stay pure; imports go one way; no fetch, storage or cookies | AC-50 (also enforces D-17, D-19 and D-23) |
-| `integration.test.js` (phase 6) | Raw text to screen model through the real modules: W-1 to W-12, plus a sweep of valid and invalid text that looks for NaN, Infinity, null or empty values | AC-01, AC-24 |
+| `integration.test.js` (phase 6) | Raw text to screen model through the real modules: W-1 to W-14, plus a sweep of valid and invalid text that looks for NaN, Infinity, null or empty values | AC-01, AC-24 |
 | `smoke.test.js` (phase 6) | Starts `serve.js`. Every file loads with the right type. 404 outside `src/`. Listens on 127.0.0.1 only. Moves to the next port when the first is busy. `package.json` has no dependencies and requires Node 22 or later | AC-47, AC-48, AC-49 |
 | `ac-coverage.test.js` (phase 6) | Every AC has a test or a manual check, and no test names an unknown AC | AC-51 |
 | `acceptance/*.test.js` (phase 6) | Written by the QA subagent from the docs only | Any |
@@ -152,3 +153,4 @@ Phase 4 builds `exact`, `validate`, `format`, `text` and `view`, with their test
 - **Inputs are `type="text"` with an `inputmode`:** `numeric` for learners, `decimal` for the others.
 - **`app.js` writes an input's value only when it differs from the screen model.** That way typing never moves the cursor, and Clear all still empties the fields.
 - **Settled in the phase 3 review:** the port fallback (D-12), separate flags for the warning and the note (D-20), the page wording (D-30), the announcements (D-31), and the working always open (D-32).
+- **Settled in the phase 4 review:** a total cost that would show as 0.00 is blocked (D-33), the warning stays when net benefit shows 0.00 (D-34), M-04 only when the commas are the only problem (D-35), every template numbered in the catalog (D-36), focus stays on Calculate (D-37), and the three kinds of test name (D-38).

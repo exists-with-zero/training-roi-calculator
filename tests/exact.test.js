@@ -2,12 +2,12 @@
 // docs/user-stories.md, or from hand calculation shown in the comments.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, compare } from '../src/exact.js';
-import { WORKED_EXAMPLES, FIELD_ORDER, byId } from './fixtures/worked-examples.js';
+import { calculate, compare, totalCost } from '../src/exact.js';
+import { WORKED_EXAMPLES, WITH_RESULTS, FIELD_ORDER, byId } from './fixtures/worked-examples.js';
 
 const values = (list) => Object.fromEntries(FIELD_ORDER.map((key, i) => [key, list[i]]));
 
-for (const w of WORKED_EXAMPLES) {
+for (const w of WITH_RESULTS) {
   test(`AC-01: ${w.id} gives the exact and rounded results in the worked example`, () => {
     const r = calculate(w.values);
     for (const key of ['totalCost', 'annualBenefit', 'netBenefit']) {
@@ -104,7 +104,7 @@ test('AC-34: W-11 payback of 0.0000625 months rounds to 0.0', () => {
 });
 
 test('D-17: every result is a string or a boolean, never a JavaScript number', () => {
-  for (const w of WORKED_EXAMPLES) {
+  for (const w of WITH_RESULTS) {
     const r = calculate(w.values);
     for (const key of ['totalCost', 'annualBenefit', 'netBenefit']) {
       assert.equal(typeof r[key].exact, 'string');
@@ -137,6 +137,33 @@ test('D-17: calculate rejects values that validate.js would never pass, with a T
 
 test('D-17: calculate refuses a total cost of 0 with a RangeError rather than dividing by it (M-11 stops this earlier)', () => {
   assert.throws(() => calculate(values(['50', '0', '0', '40', '2'])), RangeError);
+});
+
+test('AC-32: totalCost gives every worked example its exact and rounded total cost, W-14 included', () => {
+  for (const w of WORKED_EXAMPLES) {
+    assert.deepEqual(totalCost(w.values), { exact: w.exact.totalCost, rounded: w.rounded.totalCost }, w.id);
+  }
+});
+
+test('AC-32: totalCost puts the 0.00 boundary at exactly 0.005 (W-13), with 0.0049 below it', () => {
+  // W-13: (0 + 0.5 × 0.01) × 1 = 0.005, which rounds half away from zero to 0.01.
+  assert.deepEqual(totalCost(byId('W-13').values), { exact: '0.005', rounded: '0.01' });
+  // (0 + 0.49 × 0.01) × 1 = 0.0049, which rounds to 0.00.
+  assert.deepEqual(totalCost(values(['1', '0', '0.49', '0.01', '1'])), { exact: '0.0049', rounded: '0.00' });
+  // Both 0: exactly 0.
+  assert.deepEqual(totalCost(values(['50', '0', '0', '40', '2'])), { exact: '0', rounded: '0.00' });
+});
+
+test('D-33: calculate refuses a total cost that would show as 0.00 (W-14, and 0.0049) with a RangeError', () => {
+  assert.throws(() => calculate(byId('W-14').values), RangeError);
+  assert.throws(() => calculate(values(['1', '0', '0.49', '0.01', '1'])), RangeError);
+});
+
+test('D-17: totalCost rejects values that validate.js would never pass, with a TypeError', () => {
+  const good = byId('W-1').values;
+  for (const [key, value] of [['learners', '2.5'], ['licenseCost', '1.234'], ['hourlyCost', 'abc'], ['trainingHours', undefined]]) {
+    assert.throws(() => totalCost({ ...good, [key]: value }), TypeError, `${key} = ${String(value)}`);
+  }
 });
 
 test('AC-12: compare orders decimal strings by value', () => {

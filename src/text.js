@@ -61,6 +61,16 @@ export const TEXT = {
   'N-16': 'This calculator needs JavaScript to work.',
   'N-17': 'Results updated.',
   'N-18': 'All fields cleared.',
+  'N-19': '{value}%',
+  'N-20': '{value} months',
+  'N-21': '{exact} (shown as {rounded})',
+  'N-22': '{Label}: {message}',
+  'N-23': '{announcement} {warning}.',
+  'N-24': '(License cost per learner + Training hours per learner × Average employee cost per hour) × Number of learners',
+  'N-25': 'Hours saved per learner per month × 12 × Average employee cost per hour × Number of learners',
+  'N-26': 'Annual benefit − Total cost',
+  'N-27': 'Net benefit ÷ Total cost × 100',
+  'N-28': 'Total cost ÷ (Annual benefit ÷ 12)',
 };
 
 // N-04 lists the five result labels in display order.
@@ -75,24 +85,13 @@ export const ASSUMPTIONS = [
   "The figures cover one year only. Later years and the time value of money aren't included.",
 ];
 
-// The formula in words, as the working shows it (AC-28).
+// The formulas in words (N-24 to N-28), keyed by result, for the working (AC-28).
 export const FORMULAS = {
-  totalCost: '(License cost per learner + Training hours per learner × Average employee cost per hour) × Number of learners',
-  annualBenefit: 'Hours saved per learner per month × 12 × Average employee cost per hour × Number of learners',
-  netBenefit: 'Annual benefit − Total cost',
-  roi: 'Net benefit ÷ Total cost × 100',
-  payback: 'Total cost ÷ (Annual benefit ÷ 12)',
-};
-
-// Small pieces of wording that the criteria define but the catalog doesn't
-// number: the units (AC-03), the exact-amount note (AC-29), the label prefix
-// in the error summary (AC-23) and how N-05 joins N-17 (AC-44).
-export const FRAGMENTS = {
-  percent: '{value}%',
-  months: '{value} months',
-  shownAs: '{exact} (shown as {rounded})',
-  summaryItem: '{Label}: {message}',
-  announceWithWarning: '{announcement} {warning}.',
+  totalCost: TEXT['N-24'],
+  annualBenefit: TEXT['N-25'],
+  netBenefit: TEXT['N-26'],
+  roi: TEXT['N-27'],
+  payback: TEXT['N-28'],
 };
 
 // Replaces each {placeholder}. Throws rather than ever showing "undefined"

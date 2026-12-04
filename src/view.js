@@ -9,7 +9,7 @@ import { FIELDS, validateAll } from './validate.js';
 import { calculate } from './exact.js';
 import { formatNumber } from './format.js';
 import {
-  LABELS, HINTS, MESSAGES, TEXT, RESULT_LABELS, ASSUMPTIONS, FORMULAS, FRAGMENTS, message, fill,
+  LABELS, HINTS, MESSAGES, TEXT, RESULT_LABELS, ASSUMPTIONS, FORMULAS, message, fill,
 } from './text.js';
 
 // In the working, money is shown to 2 decimal places (400.00) and the other
@@ -57,8 +57,9 @@ export function update(state, event) {
       const result = calculate(checked.values);
       next.errors = null;
       next.calculation = { values: checked.values, result };
+      // With the warning, N-23 joins N-17 and N-05 (D-31).
       next.announce = result.netIsNegative
-        ? fill(FRAGMENTS.announceWithWarning, { announcement: TEXT['N-17'], warning: TEXT['N-05'] })
+        ? fill(TEXT['N-23'], { announcement: TEXT['N-17'], warning: TEXT['N-05'] })
         : TEXT['N-17'];
       return next;
     }
@@ -99,10 +100,10 @@ function errorSummary(errors) {
     heading: MESSAGES['M-12'],
     items: FIELDS.filter((f) => errors[f.key]).map((f) => {
       const text = errorText(f, errors[f.key]);
-      // M-04 doesn't name its field, so the summary adds the label (D-28).
+      // M-04 doesn't name its field, so the summary adds the label with N-22 (D-28).
       return {
         field: f.key,
-        text: errors[f.key] === 'M-04' ? fill(FRAGMENTS.summaryItem, { Label: LABELS[f.key], message: text }) : text,
+        text: errors[f.key] === 'M-04' ? fill(TEXT['N-22'], { Label: LABELS[f.key], message: text }) : text,
       };
     }),
   };
@@ -111,18 +112,19 @@ function errorSummary(errors) {
 function results({ values, result: r }) {
   const shown = (amount) => formatNumber(amount.rounded, 2);
   // The exact amount, used in later steps of the working so each one can be
-  // redone on a calculator (D-26).
+  // redone on a calculator (D-26). N-21 adds "(shown as …)".
   const exact = (amount) => formatNumber(amount.exact, 2);
   const hidesDigits = (amount) => (amount.exact.split('.')[1] ?? '').length > 2;
   const resultLine = (amount) => `= ${hidesDigits(amount)
-    ? fill(FRAGMENTS.shownAs, { exact: exact(amount), rounded: shown(amount) })
+    ? fill(TEXT['N-21'], { exact: exact(amount), rounded: shown(amount) })
     : shown(amount)}`;
 
-  const roi = fill(FRAGMENTS.percent, { value: formatNumber(r.roi, 1) });
+  // N-19 is "{value}%" and N-20 is "{value} months" (AC-03).
+  const roi = fill(TEXT['N-19'], { value: formatNumber(r.roi, 1) });
   let payback;
   if (r.payback === null) payback = TEXT['N-06'];
   else if (r.payback === '0.0') payback = TEXT['N-08']; // would display as 0.0 (D-21)
-  else payback = fill(FRAGMENTS.months, { value: formatNumber(r.payback, 1) });
+  else payback = fill(TEXT['N-20'], { value: formatNumber(r.payback, 1) });
 
   const entered = Object.fromEntries(
     FIELDS.map((f) => [f.key, formatNumber(values[f.key], MONEY_FIELDS.has(f.key) ? 2 : 0)]),

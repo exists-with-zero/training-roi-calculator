@@ -11,7 +11,9 @@
 //
 // Inputs go through the whole app as typed text (validate → exact → format →
 // text → view), and every displayed figure, the warning, the note and the
-// numbers in the working are compared.
+// numbers in the working are compared. Every field is within its limits, but
+// a set whose total cost would show as 0.00 must get M-11 instead of results
+// (AC-32, D-33), so the generator makes some of those on purpose.
 //
 // The seed is fixed, so every run is the same. A failure prints the seed, the
 // case number and the inputs.
@@ -19,8 +21,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState, update, view } from '../src/view.js';
-import { WORKED_EXAMPLES, FIELD_ORDER } from './fixtures/worked-examples.js';
-import { DOC_TEXT } from './fixtures/catalog.js';
+import { WORKED_EXAMPLES, WITH_RESULTS, FIELD_ORDER } from './fixtures/worked-examples.js';
+import { DOC_TEXT, DOC_MESSAGES } from './fixtures/catalog.js';
 
 const SEED = 20261204;
 const CASES = 20000;
@@ -106,8 +108,15 @@ function withCommas(text) {
   return `${negative ? '-' : ''}${grouped}${fraction === undefined ? '' : `.${fraction}`}`;
 }
 
+function referenceTotalCost(values) {
+  const learners = Fraction.of(values.learners);
+  return Fraction.of(values.licenseCost).plus(Fraction.of(values.trainingHours).times(Fraction.of(values.hourlyCost))).times(learners);
+}
+
 // What the screen should show, built only from the reference and the docs.
 function expectedScreen(values) {
+  // A total cost that would show as 0.00 gets M-11 and no results (AC-32).
+  if (rounded(referenceTotalCost(values), 2) === '0.00') return { errors: [DOC_MESSAGES['M-11']] };
   const r = referenceResults(values);
   const shown = (f) => withCommas(rounded(f, 2));
   const exact = (f) => withCommas(exactAmount(f));
@@ -199,7 +208,18 @@ function makeGenerator(rand) {
     return clamp(between(0, top), limit);
   }
 
-  return { pick, pickSmall, rand, between };
+  // A total cost close to 0.005, where M-11 starts (D-33): no license, a
+  // little training at a low hourly cost, one to three learners. A third of
+  // the time it lands exactly on 0.005 (allowed) or 0.0049 (blocked).
+  function pickTinyCost() {
+    const exact = [[50, 1, 1], [25, 2, 1], [10, 5, 1], [5, 5, 2], [49, 1, 1], [7, 7, 1], [1, 49, 1]];
+    let trainingHours; let hourlyCost; let learners;
+    if (rand() < 1 / 3) [trainingHours, hourlyCost, learners] = exact[between(0, exact.length - 1)];
+    else [trainingHours, hourlyCost, learners] = [between(1, 30), between(1, 30), between(1, 3)];
+    return { learners, licenseCost: 0, trainingHours, hourlyCost, hoursSaved: pick('hoursSaved') };
+  }
+
+  return { pick, pickSmall, pickTinyCost, rand, between };
 }
 
 // Fixed-point check of where a result lands, used only to steer the generator
@@ -224,11 +244,15 @@ const HALF_KINDS = ['cost', 'net', 'roi', 'payback'];
 
 function generateCase(gen, index) {
   let units;
-  const halfKind = index % 5 < 2 ? HALF_KINDS[(index / 5 | 0) % 4] : null; // 40% of cases look for a half
+  // 1 case in 10 aims at the 0.00 boundary. Of the rest, 40% look for a half.
+  if (index % 10 === 9) {
+    units = gen.pickTinyCost();
+    return { units, values: toValues(units), typed: toTyped(units, gen) };
+  }
+  const halfKind = index % 5 < 2 ? HALF_KINDS[(index / 5 | 0) % 4] : null;
   for (let attempt = 0; ; attempt++) {
     const choose = halfKind && attempt < 3000 ? gen.pickSmall : gen.pick;
     units = Object.fromEntries(FIELD_ORDER.map((key) => [key, choose(key)]));
-    if (units.licenseCost === 0 && units.trainingHours === 0) continue; // M-11, not a valid input set
     if (!halfKind || attempt >= 3000 || landsOnHalf(units)[halfKind]) break;
   }
   return { units, values: toValues(units), typed: toTyped(units, gen) };
@@ -284,7 +308,8 @@ function runAll() {
   const gen = makeGenerator(seededRandom(SEED));
   const failures = [];
   const stats = {
-    cases: 0, atMinimum: 0, atMaximum: 0, zeroBenefit: 0, warning: 0, note: 0, lessThanTenth: 0,
+    cases: 0, withResults: 0, blockedZeroCost: 0, blockedTinyCost: 0, costExactly0005: 0, costExactly00049: 0,
+    atMinimum: 0, atMaximum: 0, zeroBenefit: 0, warning: 0, note: 0, lessThanTenth: 0,
     halfCentCost: 0, halfCentNet: 0, halfTenthRoi: 0, halfTenthPayback: 0, exactShownInWorking: 0,
   };
   for (let i = 0; i < CASES; i++) {
@@ -301,6 +326,16 @@ function runAll() {
     }
 
     stats.cases++;
+    // The total cost in ten-thousandths, for counting cases around the boundary.
+    const cost = (units.licenseCost * 100 + units.trainingHours * units.hourlyCost) * units.learners;
+    if (cost === 50) stats.costExactly0005++;
+    if (cost === 49) stats.costExactly00049++;
+    if (expected.errors) {
+      if (cost === 0) stats.blockedZeroCost++;
+      else stats.blockedTinyCost++;
+      continue;
+    }
+    stats.withResults++;
     const halves = landsOnHalf(units);
     if (FIELD_ORDER.some((k) => units[k] === LIMITS[k].min)) stats.atMinimum++;
     if (FIELD_ORDER.some((k) => units[k] === LIMITS[k].max)) stats.atMaximum++;
@@ -321,12 +356,20 @@ function runAll() {
 // ---------- Tests ----------
 
 test('AC-06: the reference calculation gives every worked example exactly as hand-checked', () => {
-  for (const w of WORKED_EXAMPLES) {
+  for (const w of WITH_RESULTS) {
     const e = expectedScreen(w.values);
     assert.deepEqual(e.rows, [w.shown.totalCost, w.shown.annualBenefit, w.shown.netBenefit, w.shown.roi, w.shown.payback], w.id);
     assert.equal(e.warning !== null, w.warning, `${w.id} warning`);
     assert.equal(e.note !== null, w.note, `${w.id} note`);
   }
+});
+
+test('AC-32: the reference blocks W-14 and 0.0049 with M-11, and gives W-13 at exactly 0.005 its results', () => {
+  const m11 = 'Total cost must be more than 0. Enter a license cost or training hours.';
+  const w14 = WORKED_EXAMPLES.find((w) => w.id === 'W-14');
+  assert.deepEqual(expectedScreen(w14.values), { errors: [m11] });
+  assert.deepEqual(expectedScreen({ ...w14.values, trainingHours: '0.49', hoursSaved: '1' }), { errors: [m11] });
+  assert.equal(expectedScreen(WORKED_EXAMPLES.find((w) => w.id === 'W-13').values).rows[0], '0.01');
 });
 
 test('AC-06: the reference working for W-3 matches AC-29', () => {
@@ -340,7 +383,7 @@ test('AC-06: the reference working for W-3 matches AC-29', () => {
   ]);
 });
 
-test(`AC-06: ${CASES.toLocaleString('en-US')} random valid input sets (seed ${SEED}) match the reference exactly`, (t) => {
+test(`AC-06: ${CASES.toLocaleString('en-US')} random input sets (seed ${SEED}) match the reference exactly, M-11 included`, (t) => {
   const { failures, stats } = runAll();
   t.diagnostic(`seed ${SEED}: ${stats.cases} cases, ${failures.length} mismatches. ${JSON.stringify(stats)}`);
   assert.equal(
@@ -350,9 +393,10 @@ test(`AC-06: ${CASES.toLocaleString('en-US')} random valid input sets (seed ${SE
   );
 });
 
-test('AC-06: the random inputs really cover the edge cases', () => {
+test('AC-06: the random inputs really cover the edge cases, with at least 10,000 that get results', () => {
   const { stats } = runAll();
   const minimums = {
+    withResults: 10000, blockedZeroCost: 50, blockedTinyCost: 200, costExactly0005: 20, costExactly00049: 20,
     atMinimum: 2000, atMaximum: 2000, zeroBenefit: 1000, warning: 2000, note: 1000, lessThanTenth: 20,
     halfCentCost: 500, halfCentNet: 500, halfTenthRoi: 100, halfTenthPayback: 100, exactShownInWorking: 2000,
   };

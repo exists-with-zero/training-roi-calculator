@@ -12,7 +12,7 @@ This file specifies what the app must do. It's written so that someone who never
   - `N-nn`: other screen text.
   - `A-n`: assumptions shown on screen.
   - `J-n`: jobs, defined in `jobs-to-be-done.md`.
-- **Exact wording.** Catalog text is exact. Code uses it character for character, and tests check it.
+- **Exact wording.** Catalog text is exact. Code uses it character for character, and tests check it. All wording the app shows is in the catalog, including small templates such as "{value} months" (D-36). The app fills in the parts in braces.
 - **Check** says how a criterion is verified:
   - **Automated:** a `node --test` test whose name starts with the AC ID.
   - **Manual:** a check with the AC ID in `tests/manual-checks.md`, for things only a person in a real browser can judge (D-22).
@@ -42,14 +42,14 @@ A field shows at most one message: the first in this table that applies, top to 
 | M-01 | The field is empty or holds only spaces | Enter the {name} |
 | M-02 | The text contains a currency symbol ($, £, €, ¥, ₹ or any other) | Enter the {name} without a currency symbol |
 | M-03 | The text starts with a minus sign (- or −) | {Label} cannot be negative |
-| M-04 | Fields 2–5: the text has a comma that isn't a thousands separator | Use a dot for decimals, e.g. 12.5 |
+| M-04 | Fields 2–5: the text has a comma that isn't a thousands separator, and would be a number (digits with at most one dot) if its commas were taken out. Other text with a comma, such as "abc,def", gets M-05 (D-35) | Use a dot for decimals, e.g. 12.5 |
 | M-05 | Fields 2–5: the text isn't a number | {Label} must be a number, e.g. 40 or 12.5 |
 | M-06 | Field 1: the text isn't a whole number. This includes a comma that isn't a thousands separator, because telling someone to use a dot would only lead them to this message next. | Number of learners must be a whole number, e.g. 50 |
 | M-07 | Fields 2–5: more than 2 decimal places (trailing zeros don't count) | {Label} can have up to 2 decimal places |
 | M-08 | Field 1 is below 1 | Number of learners must be at least 1 |
 | M-09 | Field 4 is 0 | Average employee cost per hour must be more than 0 |
 | M-10 | The value is over the maximum | {Label} must be {maximum} or less |
-| M-11 | All five fields pass, but license cost and training hours are both 0 | Total cost must be more than 0. Enter a license cost or training hours. |
+| M-11 | All five fields pass, but total cost would show as 0.00: license cost and training hours are both 0, or the exact total cost is below 0.005 (D-33) | Total cost must be more than 0. Enter a license cost or training hours. |
 | M-12 | Heading of the error summary | There is a problem |
 
 {maximum} is written with commas between thousands: 100,000 · 1,000 · 160.
@@ -74,8 +74,18 @@ A field shows at most one message: the first in this table that applies, top to 
 | N-14 | Page title and main heading | Training ROI Calculator |
 | N-15 | Introduction under the heading | Enter five figures about a training program to see its Year 1 return. |
 | N-16 | Shown instead of the calculator when JavaScript is off | This calculator needs JavaScript to work. |
-| N-17 | Screen-reader announcement when results appear. When the warning shows, N-05 follows after a space and ends with a period (AC-44) | Results updated. |
+| N-17 | Screen-reader announcement when results appear without the warning (AC-44). With the warning, N-23 is announced instead | Results updated. |
 | N-18 | Screen-reader announcement after Clear all | All fields cleared. |
+| N-19 | ROI value. {value} is the ROI to 1 decimal place (AC-03) | {value}% |
+| N-20 | Payback value. {value} is the payback to 1 decimal place (AC-03) | {value} months |
+| N-21 | Result line in the working when rounding to 2 decimal places hides digits (AC-29) | {exact} (shown as {rounded}) |
+| N-22 | Error summary item for M-04, which doesn't name its field (AC-23) | {Label}: {message} |
+| N-23 | Screen-reader announcement when results appear with the warning. {announcement} is N-17 and {warning} is N-05 (AC-44) | {announcement} {warning}. |
+| N-24 | Formula in words for total cost, in the working (AC-28) | (License cost per learner + Training hours per learner × Average employee cost per hour) × Number of learners |
+| N-25 | Formula in words for annual benefit, in the working (AC-28) | Hours saved per learner per month × 12 × Average employee cost per hour × Number of learners |
+| N-26 | Formula in words for net benefit, in the working (AC-28) | Annual benefit − Total cost |
+| N-27 | Formula in words for ROI, in the working (AC-28) | Net benefit ÷ Total cost × 100 |
+| N-28 | Formula in words for payback period, in the working (AC-28) | Total cost ÷ (Annual benefit ÷ 12) |
 
 ### Assumptions
 
@@ -158,7 +168,7 @@ Inputs: 2 · 8.37 · 0.25 · 14.88 · 1.25
 
 Floating-point maths shows payback as 0.6 months here.
 
-### W-6 to W-12 Edge cases
+### W-6 to W-13 Edge cases
 
 | ID | What it tests | Inputs | Total cost | Annual benefit | Net benefit | ROI | Payback period | Also shown |
 |---|---|---|---|---|---|---|---|---|
@@ -169,6 +179,7 @@ Floating-point maths shows payback as 0.6 months here.
 | W-10 | Every input at its maximum | 100,000 · 100,000 · 1,000 · 1,000 · 160 | 110,000,000,000.00 | 192,000,000,000.00 | 82,000,000,000.00 | 74.5% | 6.9 months | — |
 | W-11 | Payback too short to show | 1 · 0 · 0.01 · 1 · 160 | 0.01 | 1,920.00 | 1,919.99 | 19,199,900.0% | Less than 0.1 months | — |
 | W-12 | Just over break-even | 50 · 560.01 · 10 · 40 · 2 | 48,000.50 | 48,000.00 | -0.50 | 0.0% | 12.0 months | N-05 warning, N-07 note |
+| W-13 | Smallest total cost that shows | 1 · 0 · 0.5 · 0.01 · 1 | 0.01 | 0.12 | 0.12 | 2,300.0% | 0.5 months | — |
 
 Key working:
 
@@ -177,6 +188,13 @@ Key working:
 - **W-10:** ROI is 82,000,000,000 ÷ 110,000,000,000 × 100 = 74.5454…%. Payback is 110,000,000,000 ÷ 16,000,000,000 = 6.875, which rounds half away from zero to 6.9.
 - **W-11:** Payback is 0.01 ÷ (1,920 ÷ 12) = 0.01 ÷ 160 = 0.0000625 months.
 - **W-12:** (560.01 + 400) × 50 = 48,000.50. ROI is -0.50 ÷ 48,000.50 × 100 = -0.00104…%, which rounds to zero and shows without a minus sign. Payback is 48,000.50 ÷ 4,000 = 12.000125 months.
+- **W-13:** (0 + 0.5 × 0.01) × 1 = exactly 0.005, which rounds half away from zero to 0.01: the smallest total cost that doesn't show as 0.00. Annual benefit is 1 × 12 × 0.01 × 1 = 0.12. Net benefit is 0.12 − 0.005 = 0.115, which shows as 0.12. ROI is 0.115 ÷ 0.005 × 100 = 2,300. Payback is 0.005 ÷ (0.12 ÷ 12) = 0.005 ÷ 0.01 = 0.5 months.
+
+### W-14 Total cost too small to show (blocked)
+
+Inputs: 1 · 0 · 0.01 · 0.01 · 0.01
+
+Total cost is (0 + 0.01 × 0.01) × 1 = exactly 0.0001, which would show as 0.00. Beside it, an ROI of 1,100.0% would look impossible, so Calculate shows M-11 under License cost per learner and in the error summary, and no results (AC-32, D-33). The same happens for any exact total cost below 0.005, such as 1 · 0 · 0.49 · 0.01 · 1 (exactly 0.0049).
 
 ## Stories
 
@@ -186,12 +204,12 @@ Key working:
 
 As an L&D manager, I want to enter five figures about a training program and get its total cost, annual benefit, net benefit, ROI and payback period, so that I can show finance what it returns against what it costs.
 
-- **AC-01 Worked examples** (Automated). Given the inputs of any worked example W-1 to W-12, when I select Calculate, then the five results show exactly as in that example's "Shown" figures.
+- **AC-01 Worked examples** (Automated). Given the inputs of any worked example W-1 to W-13, when I select Calculate, then the five results show exactly as in that example's "Shown" figures.
 - **AC-02 Results layout** (Automated). Given valid inputs, when I select Calculate, then a section headed "Year 1 results" (N-03) shows the five results, labeled as in N-04 and in that order.
 - **AC-03 Number format** (Automated). Results are formatted like this:
   - **Amounts** have commas between thousands, exactly 2 decimal places and no currency symbol: 40,000.00 · 0.01 · 110,000,000,000.00.
-  - **ROI** has 1 decimal place and a percent sign: 20.0% · 1,746.2% · 19,199,900.0%.
-  - **Payback** has 1 decimal place and the word "months": 10.0 months · 12.5 months.
+  - **ROI** has 1 decimal place and a percent sign (N-19): 20.0% · 1,746.2% · 19,199,900.0%.
+  - **Payback** has 1 decimal place and the word "months" (N-20): 10.0 months · 12.5 months.
   - **Negative values** start with a hyphen-minus and never use brackets: -2,000.00 · -4.0%.
   - **A value that rounds to zero** has no minus sign: W-12's ROI shows 0.0%, not -0.0%.
 - **AC-04 Same everywhere** (Both). Given the same inputs, the results are identical every time, in every supported browser, whatever the browser's language setting. For example, with the browser set to German, W-1's total cost still shows 40,000.00, not 40.000,00.
@@ -231,7 +249,7 @@ Each criterion is checked in all five fields. In every one, the outcome shown is
 | Average employee cost per hour | 0.01 | Accepted (0.01) |
 | Hours saved per learner per month | 0 | Accepted (0) |
 
-License cost and training hours can't both be 0 at once (see AC-32).
+License cost and training hours can't both be 0 at once, and total cost can't be so small that it shows as 0.00 (see AC-32).
 
 **AC-10 Below the minimum** (Automated).
 
@@ -282,7 +300,7 @@ For the other three fields the minimum is 0, so anything lower is negative (see 
 | Average employee cost per hour | 12,5 | Use a dot for decimals, e.g. 12.5 |
 | Hours saved per learner per month | 12,5 | Use a dot for decimals, e.g. 12.5 |
 
-Any other comma that isn't a thousands separator gets the same message: "0,5" · "1,50" · "1,5000" · "1.500,00" · "12,34,567". That applies in fields 2–5. In Number of learners, these show "Number of learners must be a whole number, e.g. 50" instead. Learners can't have decimals, so "use a dot" would only lead to the whole-number message next.
+Any other comma that isn't a thousands separator gets the same message: "0,5" · ",5" · "1,50" · "1,5000" · "1.500,00" · "12,34,567". That applies in fields 2–5, and only when the text would be a number if its commas were taken out (D-35). Text that wouldn't, such as "abc,def" or "1.2,3.4", isn't a number written with a decimal comma, so it gets the not-a-number message instead (AC-20). In Number of learners, these show "Number of learners must be a whole number, e.g. 50" instead. Learners can't have decimals, so "use a dot" would only lead to the whole-number message next.
 
 **AC-15 "1e3"** (Automated). Scientific notation isn't accepted, even though JavaScript would read it as 1000.
 
@@ -349,8 +367,10 @@ Any other currency symbol, in any position, gets the same message: "$400" · "�
 - "1.2.3"
 - "+5"
 - "(400)"
+- "abc,def"
+- "12a,5"
 
-Number of learners shows "Number of learners must be a whole number, e.g. 50". Fields 2–5 show "{Label} must be a number, e.g. 40 or 12.5", for example "License cost per learner must be a number, e.g. 40 or 12.5". JavaScript would quietly read "Infinity" as infinity and "0x10" as 16. The app must not.
+Number of learners shows "Number of learners must be a whole number, e.g. 50". Fields 2–5 show "{Label} must be a number, e.g. 40 or 12.5", for example "License cost per learner must be a number, e.g. 40 or 12.5". JavaScript would quietly read "Infinity" as infinity and "0x10" as 16. The app must not. A comma doesn't change the message: "abc,def" and "12a,5" aren't numbers written with a decimal comma, so "Use a dot for decimals" would be the wrong advice (D-35).
 
 **AC-21 Other accepted formats** (Automated).
 
@@ -385,7 +405,7 @@ Example: Number of learners is empty, Average employee cost per hour is "12,5", 
   2. Average employee cost per hour: Use a dot for decimals, e.g. 12.5
   3. Hours saved per learner per month must be 160 or less
 
-In the summary, M-04 is prefixed with the field label and a colon, because its text doesn't name the field. Every other message appears exactly as in the catalog.
+In the summary, M-04 is prefixed with the field label and a colon (N-22), because its text doesn't name the field. Every other message appears exactly as in the catalog.
 
 **AC-24 Nothing broken, ever** (Automated). Given any input is invalid, when I select Calculate, then no results, warning, working or assumptions show. For any input at all, valid or not, the screen never shows NaN, Infinity, undefined, null or an empty result value.
 
@@ -398,6 +418,7 @@ As an L&D manager, I want a negative ROI and a payback beyond 12 months to stand
 - **AC-25 Warning** (Automated). Given the exact net benefit is below 0, when results show, then "This program costs more than it returns in Year 1" (N-05) appears at the top of the results.
   - It shows for W-7, W-8 and W-12. W-12's net benefit is -0.50, even though its ROI rounds to 0.0%.
   - It doesn't show for W-6 (break-even) or for any example with a positive net benefit.
+  - It shows even when the net benefit displays as 0.00 (D-34). For 1 · 0.12 · 0.4 · 0.01 · 1, total cost is exactly 0.124 (shown as 0.12) and annual benefit is 0.12, so the exact net benefit is -0.004. Net benefit shows 0.00 with no minus sign, ROI shows -3.2%, payback shows 12.4 months with the note, and the warning shows. The working shows the exact amount: "= -0.004 (shown as 0.00)".
 - **AC-26 Payback note** (Automated). Given the exact payback is over 12 months, then "Longer than the 12-month period this calculation covers" (N-07) shows under the payback figure.
   - W-7 shows "12.5 months" with the note.
   - W-12 shows "12.0 months" with the note, because its exact payback is 12.000125 (D-20).
@@ -411,7 +432,7 @@ As an L&D manager, I want a negative ROI and a payback beyond 12 months to stand
 
 As a finance approver, I want to see each formula with the numbers that were entered, plus the assumptions behind them, so that I can check the working and push back on specific steps.
 
-- **AC-28 The working** (Automated). Given results show, then a section headed "How this was calculated" (N-10) shows, for each result in N-04 order, three things: the formula in words, the same formula with the numbers in it, and the result. The operators are × ÷ − (multiplication, division and minus signs). Negative values still use a hyphen-minus (D-19). For W-1 it reads exactly:
+- **AC-28 The working** (Automated). Given results show, then a section headed "How this was calculated" (N-10) shows, for each result in N-04 order, three things: the formula in words (N-24 to N-28), the same formula with the numbers in it, and the result. The operators are × ÷ − (multiplication, division and minus signs). Negative values still use a hyphen-minus (D-19). For W-1 it reads exactly:
 
   ```
   Total cost
@@ -442,7 +463,7 @@ As a finance approver, I want to see each formula with the numbers that were ent
 
 - **AC-29 Numbers in the working** (Automated).
   - **Entered values** appear as the app read them, with commas between thousands. License cost and hourly cost have 2 decimal places (400.00, 32.99). Learners, training hours and hours saved have no trailing zeros (50, 0.75, 1,500).
-  - **Calculated amounts** show 2 decimal places. If rounding to 2 places would hide digits, the amount shows its exact value (never more than 4 decimal places) followed by "(shown as …)", and later steps use the exact value.
+  - **Calculated amounts** show 2 decimal places. If rounding to 2 places would hide digits, the amount shows its exact value (never more than 4 decimal places) followed by "(shown as …)" (N-21), and later steps use the exact value.
   - **ROI and payback** show as they do in the results.
 
   For W-3, the lines with numbers read:
@@ -474,10 +495,15 @@ As a finance approver, I want to see each formula with the numbers that were ent
 
 As a finance approver, I want a zero cost or a zero benefit to produce a plain statement instead of a meaningless number, so that I'm never asked to check a figure like Infinity% or 0.0 months.
 
-- **AC-32 Zero total cost** (Automated). Given all five fields pass and license cost and training hours are both 0 (for example, W-1 with license cost 0 and training hours 0), when I select Calculate:
+- **AC-32 Total cost of 0.00** (Automated). Given all five fields pass but total cost would show as 0.00, when I select Calculate:
   - "Total cost must be more than 0. Enter a license cost or training hours." (M-11) shows under License cost per learner, and the same text shows in the error summary.
   - No results show.
-  - License cost 0 on its own (W-9) is fine, and so is training hours 0 on its own (50 · 400 · 0 · 40 · 2 gives a total cost of 20,000.00).
+
+  This covers two cases (D-33):
+  - **License cost and training hours are both 0**, for example W-1 with license cost 0 and training hours 0.
+  - **The exact total cost is above 0 but below 0.005**, so it rounds to 0.00. W-14 (exactly 0.0001) and 1 · 0 · 0.49 · 0.01 · 1 (exactly 0.0049) are both blocked. W-13 (exactly 0.005, shown as 0.01) is the smallest total cost that gets results.
+
+  License cost 0 on its own (W-9) is fine, and so is training hours 0 on its own (50 · 400 · 0 · 40 · 2 gives a total cost of 20,000.00).
 - **AC-33 Zero benefit** (Automated). Given hours saved is 0 (W-8):
   - Annual benefit shows 0.00, net benefit -40,000.00, ROI -100.0%, and payback "Does not pay back" (N-06). Payback never shows as 0.0 months, Infinity or a blank.
   - The payback working reads:
@@ -549,7 +575,7 @@ These criteria don't belong to any single story: every story has to meet them. T
 - **AC-43 Error summary** (Manual). When Calculate finds errors, focus moves to the error summary. Selecting an item in it moves focus to that field. A screen reader reads each field's message together with the field.
 - **AC-44 Announcements** (Both). A screen reader announces each of these once:
   - When results appear: "Results updated." (N-17).
-  - When results appear with the warning: "Results updated. This program costs more than it returns in Year 1." (N-17, then N-05).
+  - When results appear with the warning: "Results updated. This program costs more than it returns in Year 1." (N-23, which joins N-17 and N-05).
   - When an input change replaces the results: "Inputs changed. Select Calculate to see updated results." (N-09), on the first change only, not on every keystroke.
   - When Clear all empties the form: "All fields cleared." (N-18).
   - When Calculate finds errors, nothing is announced. Focus moves to the error summary instead (AC-43).

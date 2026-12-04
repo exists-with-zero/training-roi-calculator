@@ -12,6 +12,7 @@ The user is a Program Delivery Manager completing this as a take-home assignment
 
 - Work in phases. At the end of each phase, summarize what was done and stop until the user says to continue.
 - Commit on `feat/training-roi-calculator` at the end of each phase, and again for changes made after a review. Leave `main` untouched until the user says otherwise.
+- Push every commit to `origin` straight after making it: the private GitHub repo `exists-with-zero/training-roi-calculator`, over SSH. Push only the feature branch, never `main`. The working folder is temporary, so the remote is the backup. (The user's rule since the phase 4 review.)
 - Never write anything in `transcripts/`. The user exports sessions there with `/export`.
 - Keep the app small. Anything not covered in this file is out of scope: add it to the backlog below and mention it, but don't build it.
 
@@ -73,7 +74,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 
 ## Decisions confirmed by the user
 
-- **D-01 Zero total cost.** If license cost and training hours are both 0, block the calculation with "Total cost must be more than 0. Enter a license cost or training hours." (M-11 in `docs/user-stories.md`). The message shows under License cost per learner, the first of the two fields that can fix it. It says how to fix the problem, because the brief's second priority is that every rejected input says what to do instead. (Wording changed after the phase 2 review.)
+- **D-01 Zero total cost.** If license cost and training hours are both 0, block the calculation with "Total cost must be more than 0. Enter a license cost or training hours." (M-11 in `docs/user-stories.md`). The message shows under License cost per learner, the first of the two fields that can fix it. It says how to fix the problem, because the brief's second priority is that every rejected input says what to do instead. (Wording changed after the phase 2 review. Extended by D-33 to any total cost that would show as 0.00.)
 - **D-02 Zero benefit.** Allowed. ROI shows -100.0% and payback shows "Does not pay back".
 - **D-03 Payback over 12 months.** Show the figure with a note that it's beyond the one-year period. Finance will want to know.
 - **D-04 Assumptions.** Keep the formulas exactly as written, and list the assumptions behind them on screen. Label the results "Year 1". A completion-rate input is a later step (see the backlog).
@@ -150,7 +151,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   - The split, settled in `docs/architecture.md` in phase 3: `text.js` (all wording), `validate.js`, `exact.js`, `format.js`, `view.js` (state changes and the screen model) and `app.js`.
 - **D-24 Clear all.** A Clear all button empties all five fields and removes everything else the form shows (S-6). The user asked for it in phase 2.
 - **Stories and jobs.** The user set the three jobs (J-1 to J-3) and the eight stories (S-1 to S-8) in phase 2. S-7 (share or export) and S-8 (compare programs) stay as stories with no acceptance criteria and aren't built.
-- **Worked examples.** W-1 and W-2, which the user checked by hand, must be in the tests. The full set, W-1 to W-12, is in `docs/user-stories.md`.
+- **Worked examples.** W-1 and W-2, which the user checked by hand, must be in the tests. The full set, W-1 to W-14, is in `docs/user-stories.md`. W-14 is the one blocked example: it shows M-11, not results.
 
 - **D-25 What "stand out" means (S-3).** When the exact net benefit is below 0, a warning shows at the top of the results ("This program costs more than it returns in Year 1"). Negative figures look different from ordinary ones, without relying on color alone. (Was P-08.)
 - **D-26 Working shows exact amounts (S-4).** Where rounding to 2 decimal places would hide digits, the working shows the exact amount, e.g. "108.385 (shown as 108.39)", and later steps use it, so every step can be checked on a calculator. (Was P-09.) The user's view: a Finance Approver who checks 593.82 − 108.39 and gets a different answer stops trusting the tool.
@@ -160,11 +161,17 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 - **D-30 Page wording.** The page title and main heading are "Training ROI Calculator" (N-14), followed by a one-line introduction (N-15). With JavaScript off, the page shows N-16. The results area is empty before the first Calculate. (Phase 3 review.)
 - **D-31 Screen-reader announcements (AC-44).** "Results updated." alone isn't enough when there's a warning, so the warning is announced too. (Phase 3 review.)
   - Results appear: "Results updated." (N-17).
-  - Results appear with the warning: "Results updated. This program costs more than it returns in Year 1."
+  - Results appear with the warning: "Results updated. This program costs more than it returns in Year 1." (N-23).
   - An input change clears the results: N-09, once, not on every keystroke.
   - Clear all: "All fields cleared." (N-18).
   - Calculate finds errors: nothing, because focus moves to the error summary.
 - **D-32 The working is always open.** "How this was calculated" always shows with the results and can't be collapsed. Priority 3 (open to checking) beats priority 6 (visual polish), and the working is the reason the Finance Approver uses the app. (Phase 3 review.)
+- **D-33 A total cost that would show as 0.00 is blocked.** M-11 applies whenever the exact total cost is below 0.005, not only when license cost and training hours are both 0. Same message, same place (D-01). "Total cost 0.00" next to an ROI of 1,100% would look broken to a Finance Approver, and priority 1 rules out an impossible-looking result. W-13 (exactly 0.005, shown as 0.01) is the smallest total cost that gets results. W-14 (exactly 0.0001) is blocked. (Phase 4 review.)
+- **D-34 The warning stays when net benefit shows as 0.00.** If the exact net benefit is slightly below 0 but displays as 0.00, the warning still shows (AC-25). The warning is true, ROI shows the loss, and the working shows the exact figure. (Phase 4 review.)
+- **D-35 M-04 only when the commas are the only problem.** "Use a dot for decimals" applies only when the text would be a number (digits with at most one dot) if its commas were taken out. Anything else, such as "abc,def" or "12a,5", gets M-05, or M-06 in Number of learners. Telling someone to use a dot is wrong advice for text that isn't a number at all. (Phase 4 review.)
+- **D-36 All wording is in the catalog, no exceptions.** The small templates that were unnumbered in phase 4 are now N-19 to N-23 ("{value}%", "{value} months", "(shown as …)", the error summary prefix and the announcement with the warning). The formulas in words are N-24 to N-28. `text.test.js` checks every one. The working's notation (the "=" at the start of each line, the operators, brackets, 12 and 100) isn't wording: AC-28 and AC-29 fix it character for character, and `view.test.js` checks it against them. (Phase 4 review.)
+- **D-37 Focus stays on Calculate when results appear.** The announcement (D-31) tells a screen reader user that results are there, so focus doesn't move. (Phase 4 review.)
+- **D-38 Test names.** Every test name starts with an AC ID, a D- ID (for a decision with no criterion of its own, such as D-17) or "Catalog:" (for a wording check). The AC coverage check in phase 6 must accept all three, and must fail on a D- ID that isn't in this file. (Phase 4 review.)
 
 There are no open proposals.
 
@@ -189,7 +196,7 @@ tests/format.test.js
 tests/text.test.js
 tests/view.test.js
 tests/random-comparison.test.js   Random inputs checked against an independent exact calculation
-tests/fixtures/worked-examples.js W-1 to W-12, typed by hand from docs/user-stories.md (not a test file)
+tests/fixtures/worked-examples.js W-1 to W-14, typed by hand from docs/user-stories.md (not a test file)
 tests/fixtures/catalog.js         Reads wording and working from docs/user-stories.md for the tests (not a test file)
 tests/source-rules.test.js        Static checks on src/: BigInt only in exact.js; no innerHTML, Intl, network or storage
 tests/integration.test.js         Raw text to screen model through the real modules (phase 6)
@@ -212,6 +219,7 @@ The split of `src/` and the test files was settled in `docs/architecture.md`, ap
 ## Testing rules
 
 - Every acceptance criterion in `docs/user-stories.md` has at least one test whose name starts with its ID, for example `test('AC-10: rejects "12,5" with the decimal-dot message', ...)`. An automated AC coverage check enforces this, and also fails if a test names an AC ID that doesn't exist.
+- A test that checks a decision rather than a criterion starts with its D- ID, and a wording check starts with "Catalog:" (D-38). Every test name starts with one of the three.
 - The one exception (D-22): a criterion that can only be checked in a real browser gets a check with the same ID in `tests/manual-checks.md`.
 - Write the tests for a criterion before the code that makes them pass.
 - Name test files `*.test.js`. Run with no arguments, `node --test` finds files by name pattern, and it looks for a folder called `test/`, not `tests/`.

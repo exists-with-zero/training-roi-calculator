@@ -2,8 +2,9 @@
 // docs/user-stories.md, so the code can't drift from the docs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import * as textModule from '../src/text.js';
 import {
-  LABELS, NAMES, HINTS, MESSAGES, TEXT, RESULT_LABELS, ASSUMPTIONS, FORMULAS, FRAGMENTS, message, fill,
+  LABELS, NAMES, HINTS, MESSAGES, TEXT, RESULT_LABELS, ASSUMPTIONS, FORMULAS, message, fill,
 } from '../src/text.js';
 import { DOC_MESSAGES, DOC_TEXT, DOC_ASSUMPTIONS, DOC_FIELDS, codeBlockAfter, groups } from './fixtures/catalog.js';
 
@@ -25,8 +26,8 @@ test('Catalog: every error message M-01 to M-12 matches, character for character
   assert.deepEqual(MESSAGES, DOC_MESSAGES);
 });
 
-test('Catalog: every screen text N-01 to N-18 matches, character for character', () => {
-  assert.deepEqual(Object.keys(DOC_TEXT), ids('N', 18));
+test('Catalog: every screen text N-01 to N-28 matches, character for character', () => {
+  assert.deepEqual(Object.keys(DOC_TEXT), ids('N', 28));
   assert.deepEqual(TEXT, DOC_TEXT);
 });
 
@@ -39,14 +40,59 @@ test('Catalog: the result labels come from N-04, in order', () => {
   assert.deepEqual(RESULT_LABELS, ['Total cost', 'Annual benefit', 'Net benefit', 'ROI', 'Payback period']);
 });
 
-test('Catalog: the formulas in words match the W-1 working in AC-28', () => {
+test('Catalog: the formulas in words are N-24 to N-28, and match the W-1 working in AC-28', () => {
   const blocks = groups(codeBlockAfter('**AC-28 The working**'));
   const formula = (title) => blocks.find((b) => b[0] === title)[1].replace(/^= /, '');
-  assert.equal(FORMULAS.totalCost, formula('Total cost'));
-  assert.equal(FORMULAS.annualBenefit, formula('Annual benefit'));
-  assert.equal(FORMULAS.netBenefit, formula('Net benefit'));
-  assert.equal(FORMULAS.roi, formula('ROI'));
-  assert.equal(FORMULAS.payback, formula('Payback period'));
+  const expected = {
+    totalCost: ['N-24', 'Total cost'],
+    annualBenefit: ['N-25', 'Annual benefit'],
+    netBenefit: ['N-26', 'Net benefit'],
+    roi: ['N-27', 'ROI'],
+    payback: ['N-28', 'Payback period'],
+  };
+  assert.deepEqual(Object.keys(FORMULAS), Object.keys(expected));
+  for (const [key, [id, title]] of Object.entries(expected)) {
+    assert.equal(FORMULAS[key], DOC_TEXT[id], `${key} is ${id}`);
+    assert.equal(DOC_TEXT[id], formula(title), `${id} matches the AC-28 block`);
+  }
+});
+
+test('D-36: text.js exports no wording that is not in the catalog', () => {
+  assert.deepEqual(
+    Object.keys(textModule).sort(),
+    ['ASSUMPTIONS', 'FORMULAS', 'HINTS', 'LABELS', 'MESSAGES', 'NAMES', 'RESULT_LABELS', 'TEXT', 'fill', 'message'],
+  );
+  const catalog = new Set([
+    ...Object.values(DOC_MESSAGES),
+    ...Object.values(DOC_TEXT),
+    ...DOC_TEXT['N-04'].split(' · '),
+    ...DOC_ASSUMPTIONS,
+    ...DOC_FIELDS.flatMap((row) => [row[1], row[2], row[3]]),
+  ]);
+  const strings = (value) => (typeof value === 'string' ? [value]
+    : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []);
+  for (const [name, value] of Object.entries(textModule)) {
+    for (const text of strings(value)) assert.ok(catalog.has(text), `${name}: "${text}" is not in the catalog`);
+  }
+});
+
+test('AC-03: N-19 and N-20 give the ROI and payback formats', () => {
+  assert.equal(fill(TEXT['N-19'], { value: '20.0' }), '20.0%');
+  assert.equal(fill(TEXT['N-20'], { value: '10.0' }), '10.0 months');
+});
+
+test('AC-29: N-21 gives the exact amount followed by "(shown as …)"', () => {
+  assert.equal(fill(TEXT['N-21'], { exact: '108.385', rounded: '108.39' }), '108.385 (shown as 108.39)');
+});
+
+test('AC-23: N-22 gives the error summary item for M-04, prefixed with the field label', () => {
+  const text = fill(TEXT['N-22'], { Label: LABELS.hourlyCost, message: message('M-04', 'hourlyCost') });
+  assert.equal(text, 'Average employee cost per hour: Use a dot for decimals, e.g. 12.5');
+});
+
+test('AC-44: N-23 joins N-17 and N-05 into the announcement with the warning', () => {
+  const text = fill(TEXT['N-23'], { announcement: TEXT['N-17'], warning: TEXT['N-05'] });
+  assert.equal(text, 'Results updated. This program costs more than it returns in Year 1.');
 });
 
 test('AC-07: M-01 fills in the field name', () => {
@@ -85,6 +131,7 @@ test('AC-24: message never returns a half-filled sentence', () => {
 });
 
 test('AC-24: fill refuses to leave a placeholder empty', () => {
-  assert.equal(fill(FRAGMENTS.months, { value: '10.0' }), '10.0 months');
-  assert.throws(() => fill(FRAGMENTS.months, {}));
+  for (const id of ['N-19', 'N-20', 'N-21', 'N-22', 'N-23']) {
+    assert.throws(() => fill(TEXT[id], {}), /No value/, id);
+  }
 });

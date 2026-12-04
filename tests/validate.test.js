@@ -120,11 +120,30 @@ test('AC-14: "12,5" gets the decimal-dot message, or the whole-number message in
 });
 
 test('AC-14: any other comma that is not a thousands separator gets the same messages', () => {
-  for (const typed of ['0,5', '1,50', '1,5000', '1.500,00', '12,34,567']) {
+  for (const typed of ['0,5', ',5', '1,50', '1,5000', '1.500,00', '12,34,567']) {
     checkRows([
       [L, typed, 'Number of learners must be a whole number, e.g. 50'],
       ...FIELDS_2_TO_5.map((key) => [key, typed, 'Use a dot for decimals, e.g. 12.5']),
     ]);
+  }
+});
+
+test('AC-14: "Use a dot for decimals" only when the text would be a number without its commas (D-35)', () => {
+  // "1.2,3.4" without its comma is "1.23.4", which isn't a number.
+  checkRows([
+    [L, '1.2,3.4', 'Number of learners must be a whole number, e.g. 50'],
+    [LC, '1.2,3.4', 'License cost per learner must be a number, e.g. 40 or 12.5'],
+    [TH, '1.2,3.4', 'Training hours per learner must be a number, e.g. 40 or 12.5'],
+    [HC, '1.2,3.4', 'Average employee cost per hour must be a number, e.g. 40 or 12.5'],
+    [HS, '1.2,3.4', 'Hours saved per learner per month must be a number, e.g. 40 or 12.5'],
+  ]);
+});
+
+test('D-35: a comma in text that is not a number at all never gets M-04', () => {
+  // Without their commas: "" (no digits), "15e3", "a5", "123x". None is a number.
+  for (const typed of [',', '1,5e3', 'a,5', '1,2,3x']) {
+    assert.equal(validateField(L, typed).error, 'M-06', `learners typed ${typed}`);
+    for (const key of FIELDS_2_TO_5) assert.equal(validateField(key, typed).error, 'M-05', `${key} typed ${typed}`);
   }
 });
 
@@ -192,7 +211,7 @@ test('AC-19: "2.5" is rejected only in Number of learners', () => {
 });
 
 test('AC-20: other text that is not a number is rejected, including what JavaScript would accept', () => {
-  for (const typed of ['abc', '12a', 'Infinity', 'NaN', '0x10', '1 500', '1.2.3', '+5', '(400)']) {
+  for (const typed of ['abc', '12a', 'Infinity', 'NaN', '0x10', '1 500', '1.2.3', '+5', '(400)', 'abc,def', '12a,5']) {
     checkRows([
       [L, typed, 'Number of learners must be a whole number, e.g. 50'],
       [LC, typed, 'License cost per learner must be a number, e.g. 40 or 12.5'],
@@ -256,6 +275,15 @@ test('AC-32: license cost 0 and training hours 0 together give M-11 on License c
 test('AC-32: M-11 is checked only when all five fields have passed', () => {
   const texts = { ...byId('W-1').typed, licenseCost: '0', trainingHours: '0', learners: '' };
   assert.deepEqual(validateAll(texts), { errors: { learners: 'M-01' } });
+});
+
+test('AC-32: W-14, whose total cost of exactly 0.0001 would show as 0.00, gives M-11 on License cost per learner', () => {
+  assert.deepEqual(validateAll(byId('W-14').typed), { errors: { licenseCost: 'M-11' } });
+});
+
+test('AC-32: a total cost of exactly 0.0049 is blocked, and W-13 at exactly 0.005 is the smallest allowed', () => {
+  assert.deepEqual(validateAll({ ...byId('W-13').typed, trainingHours: '0.49' }), { errors: { licenseCost: 'M-11' } });
+  assert.deepEqual(validateAll(byId('W-13').typed), { values: byId('W-13').values });
 });
 
 test('AC-32: license cost 0 alone (W-9) or training hours 0 alone is fine', () => {

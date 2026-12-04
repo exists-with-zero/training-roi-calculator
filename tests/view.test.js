@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState, update, view } from '../src/view.js';
-import { WORKED_EXAMPLES, FIELD_ORDER, byId } from './fixtures/worked-examples.js';
+import { WORKED_EXAMPLES, WITH_RESULTS, FIELD_ORDER, byId } from './fixtures/worked-examples.js';
 import { DOC_TEXT, DOC_ASSUMPTIONS, DOC_FIELDS, codeBlockAfter, groups } from './fixtures/catalog.js';
 
 const type = (field, text) => ({ type: 'input', field, text });
@@ -57,7 +57,7 @@ test('D-23: each field has its label and hint from the Fields table, and a digit
 
 // ---------- S-1 Results ----------
 
-for (const w of WORKED_EXAMPLES) {
+for (const w of WITH_RESULTS) {
   test(`AC-01: ${w.id} shows the five results exactly as in the worked example`, () => {
     assert.deepEqual(rowValues(calculateWith(w.typed)), shownRow(w));
   });
@@ -82,7 +82,7 @@ test('AC-03: amounts, ROI, payback and negative values are formatted as specifie
   assert.equal(w7[3], '-4.0%');
   assert.equal(w7[4], '12.5 months');
   assert.equal(rowValues(calculateWith(byId('W-12').typed))[3], '0.0%');
-  for (const w of WORKED_EXAMPLES) {
+  for (const w of WITH_RESULTS) {
     for (const value of rowValues(calculateWith(w.typed))) {
       assert.doesNotMatch(value, /[()−]/, `${w.id}: no brackets and no U+2212 minus in "${value}"`);
     }
@@ -90,7 +90,7 @@ test('AC-03: amounts, ROI, payback and negative values are formatted as specifie
 });
 
 test('D-32: the working and the assumptions always show with the results', () => {
-  for (const w of WORKED_EXAMPLES) {
+  for (const w of WITH_RESULTS) {
     const s = calculateWith(w.typed);
     assert.equal(s.results.working.blocks.length, 5, w.id);
     assert.equal(s.results.assumptions.items.length, 6, w.id);
@@ -163,10 +163,26 @@ test('AC-24: nothing on screen is ever NaN, Infinity, undefined, null, empty or 
 // ---------- S-3 Stand out ----------
 
 test('AC-25: the warning shows at the top of the results for W-7, W-8 and W-12, and for no other example', () => {
-  for (const w of WORKED_EXAMPLES) {
+  for (const w of WITH_RESULTS) {
     const expected = ['W-7', 'W-8', 'W-12'].includes(w.id) ? 'This program costs more than it returns in Year 1' : null;
     assert.equal(calculateWith(w.typed).results.warning, expected, w.id);
   }
+});
+
+test('AC-25: the warning shows even when net benefit displays as 0.00 (D-34), and the working shows the exact -0.004', () => {
+  // From AC-25: 1 · 0.12 · 0.4 · 0.01 · 1.
+  //   total cost     = (0.12 + 0.4 × 0.01) × 1 = 0.124, shown as 0.12
+  //   annual benefit = 1 × 12 × 0.01 × 1     = 0.12
+  //   net benefit    = 0.12 − 0.124          = -0.004, shown as 0.00
+  //   ROI            = -0.004 ÷ 0.124 × 100  = -3.2258…, so -3.2%
+  //   payback        = 0.124 ÷ (0.12 ÷ 12)   = 12.4 months, over 12 so the note shows
+  const s = calculateWith({ learners: '1', licenseCost: '0.12', trainingHours: '0.4', hourlyCost: '0.01', hoursSaved: '1' });
+  assert.deepEqual(rowValues(s), ['0.12', '0.12', '0.00', '-3.2%', '12.4 months']);
+  assert.equal(s.results.warning, 'This program costs more than it returns in Year 1');
+  assert.equal(s.results.rows[4].note, 'Longer than the 12-month period this calculation covers');
+  assert.deepEqual(s.results.rows.map((r) => r.negative), [false, false, false, true, false]);
+  assert.deepEqual(blocks(s)[2].slice(2), ['= 0.12 − 0.124', '= -0.004 (shown as 0.00)']);
+  assert.equal(s.announce, 'Results updated. This program costs more than it returns in Year 1.');
 });
 
 test('AC-26: the payback note shows for W-7 (12.5) and W-12 (12.0), but not for W-6 (exactly 12)', () => {
@@ -185,7 +201,7 @@ test('AC-26: W-8 trap: cost is above benefit, yet "Does not pay back" gets no no
 });
 
 test('AC-26: only the payback row ever has a note', () => {
-  for (const w of WORKED_EXAMPLES) {
+  for (const w of WITH_RESULTS) {
     assert.deepEqual(calculateWith(w.typed).results.rows.slice(0, 4).map((r) => r.note), [null, null, null, null], w.id);
   }
 });
@@ -225,21 +241,22 @@ test('AC-29: entered values appear as the app read them: money to 2 places, the 
 });
 
 test('AC-29: an amount with 4 decimal places shows exactly, never more, followed by "(shown as …)"', () => {
-  // 1 learner, license 0, 0.01 training hours, 0.01 per hour, 0.01 hours saved:
-  //   total cost     = (0 + 0.01 × 0.01) × 1 = 0.0001
-  //   annual benefit = 0.01 × 12 × 0.01 × 1  = 0.0012
-  //   net benefit    = 0.0012 − 0.0001       = 0.0011
-  //   ROI            = 0.0011 ÷ 0.0001 × 100 = 1,100.0%
-  //   payback        = 0.0001 ÷ (0.0012 ÷ 12) = 0.0001 ÷ 0.0001 = 1.0 months
-  const s = calculateWith({ learners: '1', licenseCost: '0', trainingHours: '0.01', hourlyCost: '0.01', hoursSaved: '0.01' });
+  // 1 learner, license 0, 0.75 training hours, 0.33 per hour, 0.01 hours saved:
+  //   total cost     = (0 + 0.75 × 0.33) × 1  = 0.2475, shown as 0.25
+  //   annual benefit = 0.01 × 12 × 0.33 × 1   = 0.0396, shown as 0.04
+  //   net benefit    = 0.0396 − 0.2475        = -0.2079, shown as -0.21
+  //   ROI            = -0.2079 ÷ 0.2475 × 100 = -84.0%
+  //   payback        = 0.2475 ÷ (0.0396 ÷ 12) = 0.2475 ÷ 0.0033 = 75.0 months
+  // (Until the phase 4 review this test used 1 · 0 · 0.01 · 0.01 · 0.01, which is now W-14 and blocked.)
+  const s = calculateWith({ learners: '1', licenseCost: '0', trainingHours: '0.75', hourlyCost: '0.33', hoursSaved: '0.01' });
   assert.deepEqual(blocks(s).map((b) => b.slice(2)), [
-    ['= (0.00 + 0.01 × 0.01) × 1', '= 0.0001 (shown as 0.00)'],
-    ['= 0.01 × 12 × 0.01 × 1', '= 0.0012 (shown as 0.00)'],
-    ['= 0.0012 − 0.0001', '= 0.0011 (shown as 0.00)'],
-    ['= 0.0011 ÷ 0.0001 × 100', '= 1,100.0%'],
-    ['= 0.0001 ÷ (0.0012 ÷ 12)', '= 1.0 months'],
+    ['= (0.00 + 0.75 × 0.33) × 1', '= 0.2475 (shown as 0.25)'],
+    ['= 0.01 × 12 × 0.33 × 1', '= 0.0396 (shown as 0.04)'],
+    ['= 0.0396 − 0.2475', '= -0.2079 (shown as -0.21)'],
+    ['= -0.2079 ÷ 0.2475 × 100', '= -84.0%'],
+    ['= 0.2475 ÷ (0.0396 ÷ 12)', '= 75.0 months'],
   ]);
-  assert.deepEqual(rowValues(s), ['0.00', '0.00', '0.00', '1,100.0%', '1.0 months']);
+  assert.deepEqual(rowValues(s), ['0.25', '0.04', '-0.21', '-84.0%', '75.0 months']);
 });
 
 test('AC-30: the rounding note N-12 shows under the working', () => {
@@ -260,6 +277,21 @@ test('AC-32: license cost 0 and training hours 0 show M-11 under License cost an
   assert.deepEqual(s.fields.map((f) => f.error), [null, m11, null, null, null]);
   assert.deepEqual(s.errorSummary.items, [{ field: 'licenseCost', text: m11 }]);
   assert.equal(s.results, null);
+});
+
+test('AC-32: W-14, whose total cost of exactly 0.0001 would show as 0.00, shows M-11 and no results', () => {
+  const m11 = 'Total cost must be more than 0. Enter a license cost or training hours.';
+  const s = calculateWith(byId('W-14').typed);
+  assert.deepEqual(s.fields.map((f) => f.error), [null, m11, null, null, null]);
+  assert.deepEqual(s.errorSummary.items, [{ field: 'licenseCost', text: m11 }]);
+  assert.equal(s.results, null);
+  assert.equal(s.focus, 'errorSummary');
+  assert.equal(s.announce, null);
+});
+
+test('AC-32: W-13, at exactly 0.005, is the smallest total cost that gets results, shown as 0.01', () => {
+  assert.deepEqual(rowValues(calculateWith(byId('W-13').typed)), shownRow(byId('W-13')));
+  assert.equal(calculateWith({ ...byId('W-13').typed, trainingHours: '0.49' }).results, null);
 });
 
 test('AC-32: training hours 0 on its own is fine and gives a total cost of 20,000.00', () => {

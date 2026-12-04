@@ -157,7 +157,11 @@ test('D-23: imports go one way only, as in docs/architecture.md', () => {
     assert.ok(name in ALLOWED_IMPORTS, `src/${name} is not in docs/architecture.md`);
     assert.deepEqual(importViolations(name, source), [], `src/${name}`);
   }
-  assert.match(code(files['validate.js']), /import\s*\{\s*compare\s*\}\s*from\s*'\.\/exact\.js'/, 'validate.js imports only compare');
+  assert.match(
+    code(files['validate.js']),
+    /import\s*\{\s*compare\s*,\s*totalCost\s*\}\s*from\s*'\.\/exact\.js'/,
+    'validate.js imports only compare and totalCost',
+  );
 });
 
 test('AC-50: no source file makes a network request or loads anything from another site', () => {

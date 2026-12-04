@@ -78,44 +78,66 @@ function amount(tenThousandths) {
   };
 }
 
+// The five decimal strings from validate.js, as whole learners and hundredths.
+function inputs(values) {
+  return {
+    learners: wholeNumber(values.learners),
+    license: hundredths(values.licenseCost),
+    training: hundredths(values.trainingHours),
+    hourly: hundredths(values.hourlyCost),
+    saved: hundredths(values.hoursSaved),
+  };
+}
+
+// Total cost = (license cost + training hours × hourly cost) × learners, in
+// ten-thousandths. Hundredths × hundredths gives ten-thousandths, so license
+// is scaled up by 100 to match training × hourly before they're added.
+function costOf({ learners, license, training, hourly }) {
+  return (license * 100n + training * hourly) * learners;
+}
+
+// Total cost on its own. validate.js uses it to block a total cost that would
+// show as 0.00 (M-11, D-33).
+export function totalCost(values) {
+  return amount(costOf(inputs(values)));
+}
+
 // Takes the five decimal strings from validate.js. See docs/architecture.md.
 export function calculate(values) {
-  const learners = wholeNumber(values.learners);
-  const license = hundredths(values.licenseCost);
-  const training = hundredths(values.trainingHours);
-  const hourly = hundredths(values.hourlyCost);
-  const saved = hundredths(values.hoursSaved);
+  const input = inputs(values);
+  const { learners, hourly, saved } = input;
 
-  // Hundredths × hundredths gives ten-thousandths, so license is scaled up by
-  // 100 to match training × hourly before they're added.
-  // Total cost = (license cost + training hours × hourly cost) × learners
-  const totalCost = (license * 100n + training * hourly) * learners;
+  const cost = costOf(input);
   // Annual benefit = hours saved × 12 × hourly cost × learners
-  const annualBenefit = saved * 12n * hourly * learners;
+  const benefit = saved * 12n * hourly * learners;
   // Net benefit = annual benefit − total cost
-  const netBenefit = annualBenefit - totalCost;
+  const net = benefit - cost;
 
-  if (totalCost === 0n) throw new RangeError('Total cost is 0, so ROI and payback are undefined');
+  // validate.js never passes a total cost that would show as 0.00 (D-33), so
+  // through the app this can't happen. It also stops ROI dividing by 0.
+  if (divideAndRound(cost, 100n) === 0n) {
+    throw new RangeError('Total cost would show as 0.00, so there are no results to give (M-11)');
+  }
 
   // ROI % = net ÷ cost × 100. Counting in tenths of a percent (× 10 more)
   // lets one integer division round it to 1 decimal place.
-  const roiTenths = divideAndRound(netBenefit * 1000n, totalCost);
+  const roiTenths = divideAndRound(net * 1000n, cost);
 
   // Payback = cost ÷ (benefit ÷ 12) = 12 × cost ÷ benefit, in tenths of a month.
   // With no benefit there is no payback (W-8).
-  const paybackTenths = annualBenefit === 0n ? null : divideAndRound(120n * totalCost, annualBenefit);
+  const paybackTenths = benefit === 0n ? null : divideAndRound(120n * cost, benefit);
 
   return {
-    totalCost: amount(totalCost),
-    annualBenefit: amount(annualBenefit),
-    netBenefit: amount(netBenefit),
+    totalCost: amount(cost),
+    annualBenefit: amount(benefit),
+    netBenefit: amount(net),
     roi: toDecimal(roiTenths, 1),
     payback: paybackTenths === null ? null : toDecimal(paybackTenths, 1),
-    // Drives the warning (D-25).
-    netIsNegative: netBenefit < 0n,
+    // Drives the warning (D-25), even when net benefit shows as 0.00 (D-34).
+    netIsNegative: net < 0n,
     // Drives the payback note (D-20). Payback is over 12 months exactly when
     // cost is more than benefit, but only if there is a payback at all:
     // W-8 has cost above benefit and no payback, and gets no note.
-    paybackOver12: annualBenefit > 0n && totalCost > annualBenefit,
+    paybackOver12: benefit > 0n && cost > benefit,
   };
 }
