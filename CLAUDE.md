@@ -34,9 +34,9 @@ The user is a Program Delivery Manager completing this as a take-home assignment
    - **Smoke test:** starts the local server and checks that every file the page needs loads.
    - **AC coverage check:** every AC ID has a test or a manual check.
    - **Full test run on actual Node 22** (D-13). This is a delivery gate.
-   - **Browser checks:** the brief needs one browser (see Constraints), so the checklist is run in Chrome and Safari, and in Firefox if there's time (AC-46).
+   - **Browser checks:** the brief needs one browser (see Constraints). The checklist was run in Chrome 158.0.8127.38 (arm64, macOS) only (AC-46). Safari and Firefox weren't tested.
      - Claude runs it in Chrome with its browser tools, with DevTools open (D-41).
-     - Ahmad runs it in Chrome and Safari, and in Firefox if there's time.
+     - Ahmad ran it in Chrome 158.0.8127.38 (arm64, macOS). (Phase 6: the plan was Chrome and Safari, and Firefox if there was time.)
      - Edge isn't tested separately: it uses the same engine as Chrome.
      - `tests/manual-checks.md` has a results column for each of Chrome, Safari and Firefox.
      - In every browser, checklist items that need a person, such as screen reader announcements, are Ahmad's.
@@ -67,7 +67,7 @@ The user is a Program Delivery Manager completing this as a take-home assignment
 
 From the brief, word for word. The brief itself isn't kept in the repo: it's KnowledgeCity's assignment text, and the repo will be public.
 
-- "It runs in a current version of Chrome, Edge, Firefox or Safari." One browser is enough. It's tested in Chrome and Safari, and in Firefox if there's time. Edge isn't tested separately, because it uses the same engine as Chrome (AC-46). (Corrected in the phase 5 review. This line used to say all four, from the summary of the brief at the start of the session.)
+- "It runs in a current version of Chrome, Edge, Firefox or Safari." One browser is enough. It was tested in Chrome 158.0.8127.38 (arm64, macOS) only. Safari and Firefox weren't tested. Edge isn't tested separately, because it uses the same engine as Chrome (AC-46). (Corrected in the phase 5 review: this line used to say all four, from the summary of the brief at the start of the session. Corrected again at the end of phase 6 to say what Ahmad actually tested.)
 - "A reviewer can start it on their own computer by following your README, with no paid accounts, API keys or cloud services. A public URL where the app is already running is welcome in addition to this, not instead of it."
 - "Any programming language, framework or library is fine."
 - "Every user story you mark as Implemented works in the running app exactly as its acceptance criteria describe."
@@ -364,7 +364,15 @@ The user's view, from the phase 4 review: this is the best proof that the tests 
   - Its log shows it listed `docs/` and `tests/acceptance/`, and read `docs/user-stories.md`, `docs/architecture.md` and three of its own earlier test files. It wrote only `tests/acceptance/new-criteria.test.js`. `CLAUDE.md` reached it through the context Claude Code gives every agent.
   - 110 tests, all passed on their first run, so no code changes were needed.
   - It found wording problems in the new criteria: AC-62 read literally conflicts with AC-35 while N-09 shows, and AC-60 doesn't mention Clear all. Ahmad decides on them.
-- **Full suite:** 546 tests passed on Node 22.23.5 and Node 24.2.0 at the end of phase 6, 559 after AC-60 to AC-65 were added, and 669 with the QA rerun.
+- **Wording fixes after the QA rerun.** Ahmad accepted the QA agent's five wording fixes (AC-60, AC-62, AC-64, AC-65, and the M-01 and M-03 "When" cells), with no behavior change. Two more AC-65 tests cover thin, en, narrow non-breaking and ideographic spaces.
+- **Ahmad's manual checks and UAT (2026-12-04).**
+  - Chrome 158.0.8127.38 (arm64, macOS) only. Safari and Firefox weren't tested, and Edge isn't tested separately.
+  - The results are in `tests/manual-checks.md` and `docs/uat.md`, recorded as Ahmad gave them.
+  - Not done: AC-04 by hand, AC-43's VoiceOver row, AC-44, AC-63's manual half, D-30 step 2 (JavaScript off) and D-42's short-window step. AC-41's phone keypad is to be checked on the live URL in phase 7.
+  - AC-47's fresh clone ran 559 tests, before the QA rerun's 110 were pushed, with Wi-Fi left on.
+  - UAT-1 to UAT-7 passed, all run in Chrome, and Ahmad signed off both roles. UAT-6 used a Chrome Incognito window instead of a second browser.
+  - Bugs found: one, the DevTools console errors from the CSP, already fixed in phase 5 (D-41). None in this round.
+- **Full suite:** 546 tests passed on Node 22.23.5 and Node 24.2.0 at the end of phase 6, 559 after AC-60 to AC-65 were added, 669 with the QA rerun, and 671 after the wording fixes.
 
 ## Backlog (agreed to be out of scope for now)
 

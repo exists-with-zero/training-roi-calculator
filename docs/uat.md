@@ -17,13 +17,13 @@ Every expected figure comes from the worked examples in `user-stories.md` or, fo
 
 | ID | Run by | Job | Scenario | Result |
 |---|---|---|---|---|
-| UAT-1 | Ahmad, acting as L&D Manager | J-1 | Get a result in under 2 minutes (timed) | |
-| UAT-2 | Ahmad, acting as L&D Manager | J-2 | Find out early that a program won't pay off, and try other values | |
-| UAT-3 | Ahmad, acting as L&D Manager | J-1 | Fix figures typed the wrong way | |
-| UAT-4 | Ahmad, acting as L&D Manager | J-1 | A program with no cost is stopped, then start again | |
-| UAT-5 | Ahmad, acting as Finance Approver | J-3 | Reproduce every result from the working | |
-| UAT-6 | Ahmad, acting as Finance Approver | J-3 | Get the manager's result from the manager's figures, and question the assumptions | |
-| UAT-7 | Ahmad, acting as Finance Approver | J-3 | Check a case that only just loses money | |
+| UAT-1 | Ahmad, acting as L&D Manager | J-1 | Get a result in under 2 minutes (timed) | Pass |
+| UAT-2 | Ahmad, acting as L&D Manager | J-2 | Find out early that a program won't pay off, and try other values | Pass |
+| UAT-3 | Ahmad, acting as L&D Manager | J-1 | Fix figures typed the wrong way | Pass |
+| UAT-4 | Ahmad, acting as L&D Manager | J-1 | A program with no cost is stopped, then start again | Pass |
+| UAT-5 | Ahmad, acting as Finance Approver | J-3 | Reproduce every result from the working | Pass |
+| UAT-6 | Ahmad, acting as Finance Approver | J-3 | Get the manager's result from the manager's figures, and question the assumptions | Pass |
+| UAT-7 | Ahmad, acting as Finance Approver | J-3 | Check a case that only just loses money | Pass |
 
 ---
 
@@ -54,7 +54,7 @@ Every expected figure comes from the worked examples in `user-stories.md` or, fo
 
 | Time taken | Result | Notes |
 |---|---|---|
-| | | |
+| 27.88 seconds | Pass | |
 
 ## UAT-2 Find out early that a program won't pay off, and try other values
 
@@ -78,7 +78,7 @@ Every expected figure comes from the worked examples in `user-stories.md` or, fo
 
 | Result | Notes |
 |---|---|
-| | |
+| Pass | |
 
 ## UAT-3 Fix figures typed the wrong way
 
@@ -106,7 +106,7 @@ Every expected figure comes from the worked examples in `user-stories.md` or, fo
 
 | Result | Notes |
 |---|---|
-| | |
+| Pass | |
 
 ## UAT-4 A program with no cost is stopped, then start again
 
@@ -128,7 +128,7 @@ Every expected figure comes from the worked examples in `user-stories.md` or, fo
 
 | Result | Notes |
 |---|---|
-| | |
+| Pass | |
 
 ## UAT-5 Reproduce every result from the working
 
@@ -153,7 +153,7 @@ Every expected figure comes from the worked examples in `user-stories.md` or, fo
 
 | Result | Notes |
 |---|---|
-| | |
+| Pass | Checked 593.82 − 108.385 = 485.435 on a calculator. |
 
 ## UAT-6 Get the manager's result from the manager's figures, and question the assumptions
 
@@ -175,7 +175,7 @@ Every expected figure comes from the worked examples in `user-stories.md` or, fo
 
 | Result | Notes |
 |---|---|
-| | |
+| Pass | Run in a Chrome Incognito window instead of a second browser. |
 
 ## UAT-7 Check a case that only just loses money
 
@@ -197,7 +197,7 @@ Every expected figure comes from the worked examples in `user-stories.md` or, fo
 
 | Result | Notes |
 |---|---|
-| | |
+| Pass | |
 
 ---
 
@@ -205,5 +205,7 @@ Every expected figure comes from the worked examples in `user-stories.md` or, fo
 
 | Name | Role acted | Scenarios | Date | Accepted |
 |---|---|---|---|---|
-| Ahmad Mujtaba | L&D Manager | UAT-1 to UAT-4 | | |
-| Ahmad Mujtaba | Finance Approver | UAT-5 to UAT-7 | | |
+| Ahmad Mujtaba | L&D Manager | UAT-1 to UAT-4 | 2026-12-04 | Accepted |
+| Ahmad Mujtaba | Finance Approver | UAT-5 to UAT-7 | 2026-12-04 | Accepted |
+
+All scenarios were run by Ahmad in Chrome.

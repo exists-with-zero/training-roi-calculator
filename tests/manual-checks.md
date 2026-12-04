@@ -4,7 +4,7 @@ These checks need a person in a real browser (D-22). Each check is headed with t
 
 ## Who runs what
 
-- **Ahmad** runs every check in Chrome and Safari, and in Firefox if there's time (AC-46). Ahmad fills in the results.
+- **Ahmad** ran the checks in Chrome 158.0.8127.38 (arm64, macOS) only. Safari and Firefox weren't tested (AC-46). Ahmad fills in the results.
 - **Edge** isn't tested separately: it uses the same engine as Chrome.
 - **Screen reader checks** (VoiceOver) are Ahmad's in every browser.
 - **Claude** runs the checks it can in Chrome with its browser tools, with DevTools open (D-41). It reports what it found in its phase summary and doesn't write in this file.
@@ -35,11 +35,11 @@ These checks need a person in a real browser (D-22). Each check is headed with t
 
 ## AC-46 Browsers
 
-Record the versions checked (Chrome: ⋮ > Help > About Google Chrome; Safari: Safari > About Safari; Firefox: Firefox > About Firefox). This passes when every check below passes in Chrome and Safari. Firefox is checked if there's time; if it isn't, the delivery notes say so.
+Record the versions checked (Chrome: ⋮ > Help > About Google Chrome; Safari: Safari > About Safari; Firefox: Firefox > About Firefox). This passes when every check below passes in Chrome. Safari and Firefox weren't tested.
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Version | | | |
+| Version | 158.0.8127.38 (arm64, macOS) | Not tested | Not tested |
 | Every check below passes | | | |
 
 ## D-41 No console errors with the developer tools open
@@ -54,8 +54,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes | Console empty, no errors or warnings, with DevTools open. | | |
 
 ## AC-50 Private
 
@@ -71,8 +71,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes | Network showed only the 8 app files, no extra requests while calculating. Storage 0 B, no cookies or local/session storage. One extra script, recordConsoleEvents.js, came from a Chrome extension, not the app. | | |
 
 ## AC-04 Same in every language setting
 
@@ -90,8 +90,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Not done manually. | | |
+| Notes |  | | |
 
 ## AC-27 Visible without relying on color
 
@@ -107,8 +107,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes | Using Chrome's achromatopsia (no colour) emulation. Warning and negative rows still stand out through the bars and minus signs. | | |
 
 ## AC-45 Contrast and color
 
@@ -123,8 +123,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes | Lighthouse accessibility score 100 on the start page. Error and warning colours checked by eye. | | |
 
 ## AC-41 Labels
 
@@ -141,8 +141,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Phone keypad (say which phone or simulator) | | | |
+| Result | Pass | | |
+| Phone keypad (say which phone or simulator) | Not done yet, will check on the live URL. | | |
 
 ## AC-42 Keyboard
 
@@ -162,8 +162,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes | Tab order and focus outline correct, W-1 entered with keyboard only. | | |
 
 ## AC-39 Enter key
 
@@ -177,8 +177,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes |  | | |
 
 ## AC-38 What I typed is kept
 
@@ -192,8 +192,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes |  | | |
 
 ## AC-35 Changing an input clears the results
 
@@ -213,8 +213,8 @@ Expected, after each step:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes | Including paste (pasting the same value still clears results) and cut then undo. | | |
 
 ## AC-40 Clear all
 
@@ -234,8 +234,8 @@ After step 4, every field shows its "Enter the …" message, for example "Enter 
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes |  | | |
 
 ## AC-43 Error summary
 
@@ -252,8 +252,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| VoiceOver | | | |
+| Result | Pass. Links move focus to the field. | | |
+| VoiceOver | Not done | | |
 
 ## AC-44 Announcements
 
@@ -275,8 +275,8 @@ Expected, each said once:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Not done | | |
+| Notes | No VoiceOver. | | |
 
 ## AC-63 Calculate again with nothing changed
 
@@ -295,8 +295,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Not done | | |
+| Notes | No VoiceOver. | | |
 
 ## AC-47 Runs locally
 
@@ -314,9 +314,9 @@ Expected:
 
 | | Result | Notes |
 |---|---|---|
-| Node version (`node --version`) | | |
-| `npm test` | | |
-| `npm start` and the page | | |
+| Node version (`node --version`) | v24.2.0 | Fresh clone from GitHub. |
+| `npm test` | Pass | 559 passed, 0 failed. |
+| `npm start` and the page | Pass | Moved to 127.0.0.1:8081 because 8080 was busy. W-1 correct. Wi-Fi was left on. |
 
 ## D-30 Before the calculator starts
 
@@ -332,8 +332,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Step 1 Pass. Step 2 (JavaScript off): Not done. Step 3 Pass. | | |
+| Notes | Step 1: opening index.html directly shows the npm start message. | | |
 
 ## D-40 Layout at every width
 
@@ -349,8 +349,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes | Two columns wide, one column in phone view, zoomed in to the maximum with no sideways scrolling. | | |
 
 ## D-42 The form stays in view on wide, tall windows
 
@@ -366,8 +366,8 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass on a wide window. Short-window step: Not done. | | |
+| Notes |  | | |
 
 ## D-39 Results scroll into view on a phone
 
@@ -381,5 +381,9 @@ Expected:
 
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
-| Result | | | |
-| Notes | | | |
+| Result | Pass | | |
+| Notes | In Chrome's iPhone SE view. | | |
+
+## Bugs found during testing
+
+One, the DevTools console errors from the CSP, already fixed in phase 5. None in this round.

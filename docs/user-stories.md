@@ -41,9 +41,9 @@ A field shows at most one message: the first in this table that applies, top to 
 
 | ID | When | Text |
 |---|---|---|
-| M-01 | The field is empty or holds only spaces | Enter the {name} |
+| M-01 | The field is empty or holds only spaces of any kind, including tabs and non-breaking spaces (AC-65) | Enter the {name} |
 | M-02 | The text contains a currency symbol ($, £, €, ¥, ₹ or any other) | Enter the {name} without a currency symbol |
-| M-03 | The text starts with a minus sign (- or −) | {Label} cannot be negative |
+| M-03 | The text starts with a minus sign (- or −), after any spaces (AC-65) | {Label} cannot be negative |
 | M-04 | Fields 2–5: the text has a comma that isn't a thousands separator, and would be a number (digits with at most one dot) if its commas were taken out. Other text with a comma, such as "abc,def", gets M-05 (D-35) | Use a dot for decimals, e.g. 12.5 |
 | M-05 | Fields 2–5: the text isn't a number | {Label} must be a number, e.g. 40 or 12.5 |
 | M-06 | Field 1: the text isn't a whole number. This includes a comma that isn't a thousands separator, because telling someone to use a dot would only lead them to this message next. | Number of learners must be a whole number, e.g. 50 |
@@ -397,16 +397,23 @@ Number of learners shows "Number of learners must be a whole number, e.g. 50". F
 
 **AC-65 Tabs, other spaces and other digits** (Automated). Text pasted from another document can hold characters that look like spaces or digits but aren't the ones typed on a keyboard.
 
+- Any kind of space counts as a space: a tab, a non-breaking space, or another Unicode space such as a thin or ideographic space. In every field:
+  - Spaces of any kind before or after a number are ignored, as in AC-21.
+  - A field holding only spaces of any kind shows M-01, as in AC-08.
+  - Spaces before a minus sign don't hide it: the field shows M-03.
+  - A space of any kind inside a number means the text isn't a number, as for "1 500" in AC-20: M-06 in Number of learners, M-05 in fields 2–5.
+- Only the digits 0 to 9 are read as digits.
+
 | Typed | Field | Result |
 |---|---|---|
-| A tab, then 50, then a tab | Number of learners | Accepted (50). Tabs and non-breaking spaces before or after a number are ignored, like spaces (AC-21). |
+| A tab, then 50, then a tab | Number of learners | Accepted (50) |
 | A non-breaking space, then 50, then a non-breaking space | Number of learners | Accepted (50) |
-| " -5" (a space, then -5) | Any field | "{Label} cannot be negative", for example "License cost per learner cannot be negative". Spaces before a minus sign don't hide it. |
-| Only a tab | Any field | "Enter the {name}", as for spaces (AC-08) |
+| " -5" (a space, then -5) | Any field | "{Label} cannot be negative", for example "License cost per learner cannot be negative" |
+| Only a tab, or only non-breaking spaces | Any field | "Enter the {name}" |
+| 1, a tab, 500 | Number of learners | Number of learners must be a whole number, e.g. 50 |
+| 1, a non-breaking space, 500 | License cost per learner | License cost per learner must be a number, e.g. 40 or 12.5 |
 | "٥٠" (50 in Arabic-Indic digits) or "５０" (50 in full-width digits) | Number of learners | Number of learners must be a whole number, e.g. 50 |
 | "٥٠" or "５０" | Fields 2–5 | "{Label} must be a number, e.g. 40 or 12.5" |
-
-Only the digits 0 to 9 are read as digits.
 
 **AC-22 Very long numbers** (Automated).
 
@@ -448,7 +455,7 @@ As an L&D Manager, I want a negative ROI and a payback beyond 12 months to stand
   - W-12 shows "12.0 months" with the note, because its exact payback is 12.000125 (D-20).
   - W-6 shows "12.0 months" without the note, because its payback is exactly 12.
   - W-8's "Does not pay back" has no note. The warning already covers it.
-- **AC-64 Only figures shown below zero are marked** (Automated). Given results show, then a result is marked as negative (AC-27) only when its figure shows a minus sign. A negative exact value that shows as 0.00 or 0.0% has no minus sign, so it isn't marked. Total cost, annual benefit and payback period are never marked.
+- **AC-64 Only figures shown below zero are marked** (Automated). Given results show, then a result is marked as negative (AC-27) when, and only when, its figure shows a minus sign. In the screen model, the mark is the row's `negative` flag (`docs/architecture.md`). A negative exact value that shows as 0.00 or 0.0% has no minus sign, so it isn't marked. Total cost, annual benefit and payback period are never marked.
   - W-7: net benefit -2,000.00 and ROI -4.0% are both marked.
   - W-12: net benefit -0.50 is marked. ROI shows 0.0% and isn't.
   - The AC-25 example, 1 · 0.12 · 0.4 · 0.01 · 1: ROI -3.2% is marked. Net benefit shows 0.00 and isn't.
@@ -564,9 +571,9 @@ As an L&D Manager trying different values, I want old results to clear as soon a
   - Given results show, when I change any input (by typing, deleting or pasting), then the results, warning, working and assumptions disappear.
   - "Inputs changed. Select Calculate to see updated results." (N-09) shows where they were.
   - This happens even if I change a value and then change it back.
-- **AC-62 Changing an input when no results show** (Automated). Given no results show (before the first Calculate, after Clear all, or while error messages show), when I change an input, then N-09 doesn't show and nothing is announced. The results area keeps showing N-30. N-09 only ever takes the place of results (AC-35).
+- **AC-62 Changing an input when no results show** (Automated). Given neither results nor N-09 show (before the first Calculate, after Clear all, or while error messages show), when I change an input, then N-09 doesn't show and nothing is announced. The results area keeps showing N-30. N-09 only ever takes the place of results (AC-35).
 - **AC-36 Error messages stay until Calculate** (Automated). Given error messages show, when I change an input, then the messages stay as they are until I select Calculate, which checks every field again.
-- **AC-60 The error summary stays until Calculate** (Automated). Given the error summary shows, when I change an input, even to a value that would pass, then the summary stays exactly as it was, with the same items and links, until I select Calculate. Like the field messages (AC-36), it describes the last Calculate. For example, with Number of learners empty and License cost per learner "12,5", typing 50 and 12.5 leaves both items in the summary until Calculate.
+- **AC-60 The error summary stays until Calculate** (Automated). Given the error summary shows, when I change an input, even to a value that would pass, then the summary stays exactly as it was, with the same items and links, until I select Calculate or Clear all. Like the field messages (AC-36), it describes the last Calculate. For example, with Number of learners empty and License cost per learner "12,5", typing 50 and 12.5 leaves both items in the summary until Calculate.
 - **AC-37 Calculate again** (Automated). Given N-09 or error messages show, when I select Calculate, then the screen shows the results or errors for the inputs as they are now.
 - **AC-61 Errors where "Inputs changed" was** (Automated). Given N-09 shows, when I select Calculate and an input is invalid, then N-09 goes, the error messages and the error summary show, focus moves to the summary (AC-43), and the results area shows N-30. For example: calculate W-1, clear Number of learners, then select Calculate.
 - **AC-63 Calculate again with nothing changed** (Both).
@@ -643,8 +650,8 @@ These criteria don't belong to any single story: every story has to meet them. T
 ### Delivery
 
 - **AC-46 Browsers** (Manual). The brief says: "It runs in a current version of Chrome, Edge, Firefox or Safari." One browser is enough.
-  - The checks in `tests/manual-checks.md` pass in a current version of Chrome and of Safari.
-  - Firefox is checked too if there's time. If it isn't, the delivery notes say so.
+  - The checks in `tests/manual-checks.md` pass in a current version of Chrome.
+  - Ahmad ran them in Chrome 158.0.8127.38 (arm64, macOS) only. Safari and Firefox weren't tested.
   - Edge isn't tested separately: it uses the same engine as Chrome.
   - `tests/manual-checks.md` has a results column for each of Chrome, Safari and Firefox.
 - **AC-47 Runs locally** (Both). With only Node 22 or later installed and no internet connection, from a fresh copy:

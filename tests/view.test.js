@@ -222,6 +222,34 @@ test('AC-65: digits other than 0 to 9, such as "٥٠" and "５０", aren\'t read
   }
 });
 
+// Any kind of space counts as a space (AC-65). Written as escapes so they can't be lost in an editor:
+// tab, non-breaking, en, thin, narrow non-breaking and ideographic spaces.
+const OTHER_SPACES = ['\t', ' ', ' ', ' ', ' ', '　'];
+const codePoint = (ch) => `U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+
+test('AC-65: any kind of space, such as a thin or ideographic space, is ignored around a number, counts as empty on its own, and doesn\'t hide a minus sign', () => {
+  for (const sp of OTHER_SPACES) {
+    const around = calculateWith({ ...W1, learners: `${sp}50${sp}` });
+    assert.equal(around.fields[0].error, null, codePoint(sp));
+    assert.deepEqual(rowValues(around), shownRow(byId('W-1')), codePoint(sp));
+    for (const [i, key] of FIELD_ORDER.entries()) {
+      assert.equal(calculateWith({ ...W1, [key]: sp + sp }).fields[i].error, `Enter the ${NAMES[i]}`, `${key} ${codePoint(sp)}`);
+      assert.equal(calculateWith({ ...W1, [key]: `${sp}-5` }).fields[i].error, `${LABELS[i]} cannot be negative`, `${key} ${codePoint(sp)}`);
+    }
+  }
+});
+
+test('AC-65: a space of any kind inside a number is rejected, as for "1 500": M-06 in learners, M-05 in fields 2 to 5', () => {
+  for (const sp of [' ', ...OTHER_SPACES]) {
+    for (const [i, key] of FIELD_ORDER.entries()) {
+      const s = calculateWith({ ...W1, [key]: `1${sp}5` });
+      const expected = i === 0 ? 'Number of learners must be a whole number, e.g. 50' : `${LABELS[i]} must be a number, e.g. 40 or 12.5`;
+      assert.equal(s.fields[i].error, expected, `${key} ${codePoint(sp)}`);
+      assert.equal(s.results, null, `${key} ${codePoint(sp)}`);
+    }
+  }
+});
+
 // ---------- S-3 Stand out ----------
 
 test('AC-25: the warning shows at the top of the results for W-7, W-8 and W-12, and for no other example', () => {

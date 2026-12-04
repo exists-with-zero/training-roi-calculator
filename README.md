@@ -18,7 +18,7 @@ KnowledgeCity sells training to companies, so the people who buy it are L&D mana
 ## Prerequisites
 
 - **Node.js 22 or later.** Download it from [nodejs.org](https://nodejs.org/en/download) (the LTS version is fine). npm comes with it. Check with `node --version`.
-- A current version of Chrome, Edge, Firefox or Safari.
+- A current version of Chrome, the browser the app was tested in (see Browsers under Assumptions).
 
 Nothing else: no `npm install`, accounts, API keys or internet connection.
 
@@ -96,7 +96,7 @@ The formulas are used exactly as given, and the app lists these assumptions next
 
 ### How open questions were settled
 
-- **Browsers.** The brief asks for one current browser. The app is tested in Chrome and Safari, and in Firefox if there's time. Edge isn't tested separately, because it uses the same engine as Chrome.
+- **Browsers.** The brief asks for one current browser. I tested the app in Chrome 158.0.8127.38 (arm64, macOS) only. Safari and Firefox weren't tested, and Edge wasn't tested separately, because it uses the same engine as Chrome.
 - **Node version.** The brief gives Node.js 20 as an example. Node 20 reached end of life on 30 April 2026, so the app requires Node 22 or later, and the tests pass on Node 22 and Node 24.
 - **Division by zero.** A total cost of zero would make ROI and payback impossible to calculate, so it's blocked with "Total cost must be more than 0. Enter a license cost or training hours." The same applies to a total cost too small to show as more than 0.00.
 - **No benefit.** Allowed: ROI shows -100.0% and payback shows "Does not pay back".
@@ -119,7 +119,7 @@ The formulas are used exactly as given, and the app lists these assumptions next
 - **When results show.** Results appear only when you select Calculate, and changing any input clears them, so the results on screen always match the inputs on screen.
 - **Spelling.** US English, because the company is US-based.
 - **Stories not built.** Sharing or exporting a summary (S-7) and comparing two programs (S-8) are marked Not implemented. Their acceptance criteria describe the planned behavior, and the assumptions behind them are in `docs/user-stories.md`.
-- **User acceptance testing.** I run the scenarios in `docs/uat.md` myself, acting as each role. As I directed the build, they show that the flows work as specified, not that first-time users find the app easy.
+- **User acceptance testing.** I ran the scenarios in `docs/uat.md` myself, in Chrome, acting as each role. As I directed the build, they show that the flows work as specified, not that first-time users find the app easy.
 
 ## Repository layout
 
