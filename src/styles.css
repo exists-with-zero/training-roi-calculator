@@ -1,0 +1,440 @@
+/*
+  Layout and the visual states (D-40): clean and professional, nothing flashy.
+  System fonts only, light theme only, no motion.
+
+  Meaning never depends on color alone (AC-27, AC-45): messages are text,
+  negative figures keep their minus sign, and errors, the warning and negative
+  rows also get a thicker border or a bar down their left edge.
+
+  Contrast on white: text 16.6:1, muted 7.6:1, input border 4.8:1,
+  navy 11.3:1, error red 6.5:1, warning bar 6.8:1, focus ring 6.7:1.
+*/
+
+:root {
+  color-scheme: light;
+
+  --text: #1b1f24;
+  --muted: #4b5563;
+  --page: #f4f5f7;
+  --panel: #ffffff;
+  --rule: #d8dce3;
+  --border: #6b7280;
+  --accent: #1f3a68;
+  --accent-dark: #142849;
+  --accent-tint: #eef2f7;
+  --error: #b3261e;
+  --warning: #8a4b08;
+  --warning-tint: #fdf4e3;
+  --focus: #1d4ed8;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+
+  --radius: 6px;
+  --control-height: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The hidden attribute always wins over a display rule below. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible,
+.error-summary:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Before the app starts: N-16 and N-29 ---------- */
+
+.page-message {
+  max-width: 40rem;
+  margin: var(--space-5) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-left: 5px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+/* With JavaScript off, N-16 says why; the start hint would only confuse (D-30). */
+@media (scripting: none) {
+  #start-hint {
+    display: none;
+  }
+}
+
+/* ---------- Page and layout ---------- */
+
+.page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3) var(--space-6);
+}
+
+.page-header {
+  margin-bottom: var(--space-4);
+}
+
+.intro {
+  margin-top: var(--space-2);
+  color: var(--muted);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: var(--space-3);
+}
+
+/* Two columns from 56rem: the form on the left, results down the right. */
+@media (min-width: 56rem) {
+  .page {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+
+  .page-message {
+    margin: var(--space-6) auto;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  .layout {
+    grid-template-columns: 22rem minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .panel {
+    padding: var(--space-4);
+  }
+}
+
+/* While the working scrolls past, the form stays in view beside it, so each
+   line can be checked against the inputs (D-42). Only on windows tall enough
+   for the whole form: 37.2rem with results showing, plus its 1rem gap from
+   the top. On a shorter window it scrolls with the page, so its buttons are
+   never cut off. On a phone it never sticks, where it would cover the results. */
+@media (min-width: 56rem) and (min-height: 39rem) {
+  .form {
+    position: sticky;
+    top: var(--space-3);
+  }
+}
+
+/* ---------- The form ---------- */
+
+.field {
+  margin-bottom: var(--space-3);
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  margin-bottom: var(--space-1);
+}
+
+.error-message {
+  color: var(--error);
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.field input {
+  display: block;
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The error state follows aria-invalid, so what a screen reader hears and
+   what the eye sees can't disagree: a thicker border on the input, and a bar
+   down the left edge of the whole field. */
+.field input[aria-invalid="true"] {
+  border: 3px solid var(--error);
+  padding: 0 calc(0.75rem - 2px);
+}
+
+.field:has(input[aria-invalid="true"]) {
+  border-left: 4px solid var(--error);
+  padding-left: 0.75rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.button {
+  flex: 1 1 auto;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.button-primary:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+/* Clear all is outlined, so it reads as secondary: it has no confirmation (D-27). */
+.button-secondary {
+  background: var(--panel);
+  color: var(--accent);
+}
+
+.button-secondary:hover {
+  background: var(--accent-tint);
+}
+
+@media (min-width: 56rem) {
+  .button {
+    flex: 0 0 auto;
+  }
+}
+
+/* ---------- Error summary ---------- */
+
+.error-summary {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 4px solid var(--error);
+  border-radius: var(--radius);
+}
+
+.error-summary h2 {
+  margin-bottom: var(--space-2);
+}
+
+.error-summary ul {
+  padding-left: 1.25rem;
+}
+
+.error-summary li + li {
+  margin-top: var(--space-1);
+}
+
+.error-summary a {
+  color: var(--error);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ---------- Results area: N-30, N-09 or the results ---------- */
+
+.placeholder {
+  color: var(--muted);
+  border-style: dashed;
+  border-color: var(--border);
+}
+
+.notice {
+  background: var(--accent-tint);
+  border-color: var(--border);
+}
+
+.results-summary h2 {
+  margin-bottom: var(--space-3);
+}
+
+/* The warning (N-05): its sentence carries the meaning; the bar marks it out. */
+.warning {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--warning-tint);
+  border-left: 5px solid var(--warning);
+  font-weight: 600;
+}
+
+/* Every row has a 4px left border, clear unless the figure is negative, so
+   labels line up either way. */
+.result-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  padding: var(--space-2) 0 var(--space-2) var(--space-2);
+  border-top: 1px solid var(--rule);
+  border-left: 4px solid transparent;
+}
+
+.result-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.result-row dd {
+  margin-left: auto;
+  text-align: right;
+}
+
+.result-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-note {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.result-row.is-negative {
+  border-left-color: var(--error);
+}
+
+.result-row.is-negative .result-value {
+  color: var(--error);
+}
+
+/* ---------- The working and the assumptions ---------- */
+
+.working,
+.assumptions {
+  margin-top: var(--space-5);
+}
+
+.working h2,
+.assumptions h2 {
+  margin-bottom: var(--space-2);
+}
+
+.working-block {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.working-block h3 {
+  margin-bottom: var(--space-1);
+}
+
+.working-block p {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+/* Line 1 is the formula in words, line 3 the result, and line 4 (only when
+   there's no payback) the reason. */
+.working-block p:nth-of-type(1),
+.working-block p:nth-of-type(4) {
+  color: var(--muted);
+}
+
+.working-block p:nth-of-type(3) {
+  font-weight: 600;
+}
+
+.working-note {
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.assumptions ol {
+  padding-left: 1.5rem;
+}
+
+.assumptions li + li {
+  margin-top: var(--space-2);
+}

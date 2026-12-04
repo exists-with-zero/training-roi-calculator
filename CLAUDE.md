@@ -34,16 +34,30 @@ The user is a Program Delivery Manager completing this as a take-home assignment
    - **Smoke test:** starts the local server and checks that every file the page needs loads.
    - **AC coverage check:** every AC ID has a test or a manual check.
    - **Full test run on actual Node 22** (D-13). This is a delivery gate.
-   - **Browser checks:** Claude runs the manual checklist in Chrome with its browser tools. Ahmad runs it in Edge, Firefox and Safari, installing Edge on the Mac for this. In every browser, checklist items that need a person, such as screen reader announcements, are Ahmad's.
+   - **Browser checks:** the brief needs one browser (see Constraints), so the checklist is run in Chrome and Safari, and in Firefox if there's time (AC-46).
+     - Claude runs it in Chrome with its browser tools, with DevTools open (D-41).
+     - Ahmad runs it in Chrome and Safari, and in Firefox if there's time.
+     - Edge isn't tested separately: it uses the same engine as Chrome.
+     - `tests/manual-checks.md` has a results column for each of Chrome, Safari and Firefox.
+     - In every browser, checklist items that need a person, such as screen reader announcements, are Ahmad's.
    - **`docs/uat.md`:** user acceptance test scenarios that Ahmad runs and signs off. Claude writes the scenarios and leaves the results columns empty. Each scenario names who runs it, e.g. "Ahmad, acting as Finance Approver". Ahmad directed the build and knows the app. UAT shows that the flows work as specified, not that first-time users find them easy, and the docs must not claim more than that.
-   - **README.**
+   - **README**, covering exactly what the brief lists, in this order (phase 5 review):
+     - What it is and who it's for.
+     - Why Ahmad chose this calculator, in Ahmad's own words: ask for them before writing it.
+     - Prerequisites: Node 22 or later.
+     - The exact commands to install and start it. There's nothing to install with npm (AC-47), so installing means getting a copy of the repo.
+     - How to run the tests.
+     - The AI tool and model: the Claude Code desktop app, with Claude Opus 5.5.
+     - Code changed by hand: none. Ahmad hasn't edited any code.
+     - Assumptions.
+     - The live URL, added in phase 7.
 7. **Delivery:** `docs/delivery-notes.md` and a final review pack.
 
 ## Constraints
 
 From the brief:
 
-- Runs in current Chrome, Edge, Firefox and Safari.
+- **Browsers.** The brief says the app "runs in a current version of Chrome, Edge, Firefox OR Safari". One browser is enough. It's tested in Chrome and Safari, and in Firefox if there's time. Edge isn't tested separately, because it uses the same engine as Chrome (AC-46). (Corrected in the phase 5 review: this line used to say "Runs in current Chrome, Edge, Firefox and Safari", taken from the summary of the brief at the start of the session.)
 - Runs locally with no paid accounts, API keys, cloud services or internet connection.
 - Plain HTML, CSS and JavaScript ES modules. No frameworks. No npm dependencies or devDependencies.
 - Calculation and validation live in pure modules (no DOM, no globals, no side effects), unit tested with Node's built-in test runner (`node --test`).
@@ -117,6 +131,9 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
     - Don't parse the test runner's output. When its output goes to a pipe, Node 22 prints TAP and Node 24 prints its "spec" format. The AC coverage check reads test names from the test files instead.
     - Not Homebrew `node@22`: installing it would also upgrade 8 shared libraries used by other tools here (openssl@3, icu4c@78, libuv and others). Not `nvm` or another version manager: they change the shell profile.
 - **D-14 App roles.** `docs/app-roles.md` describes the app's users (L&D Manager and Finance Approver), not the delivery team.
+  - Each role opens with one sentence in the brief's format: "A [role] is [who and their situation]. They can [what they see and do in the app]. They must never [what the app must prevent]." The table below it is detail. (Phase 5 review.)
+  - The L&D Manager must never be shown a result that doesn't match the inputs on screen (D-10, D-17).
+  - The Finance Approver must never get a different result from the same inputs than the manager did, or find a step in the working that doesn't add up on a calculator (D-17, D-19, D-26).
 - **D-15 Git.**
   - One commit per phase.
   - Commits use the email mujtaba7684@gmail.com, set in this repository's own git config (`git config --local`), not the global one. The author name comes from the global config.
@@ -147,10 +164,11 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 - **D-22 Manual checks.** A criterion that only a person can check in a real browser (keyboard focus, screen reader behavior, cross-browser rendering) is covered by a check in `tests/manual-checks.md` with the same AC ID.
 - **D-23 Thin `app.js`.**
   - Everything the screen shows comes from a pure function that can be tested in Node without a browser: result text, notes, error messages, the error summary, the working, the assumptions, and which sections are visible.
-  - `app.js` only reads the inputs, calls that function, writes the text it returns into the page, and moves focus.
+  - `app.js` only reads the inputs, calls that function, writes the text it returns into the page, moves focus, and scrolls new results into view on a narrow screen (D-39).
   - The split, settled in `docs/architecture.md` in phase 3: `text.js` (all wording), `validate.js`, `exact.js`, `format.js`, `view.js` (state changes and the screen model) and `app.js`.
 - **D-24 Clear all.** A Clear all button empties all five fields and removes everything else the form shows (S-6). The user asked for it in phase 2.
 - **Stories and jobs.** The user set the three jobs (J-1 to J-3) and the eight stories (S-1 to S-8) in phase 2. S-7 (share or export) and S-8 (compare programs) stay as stories with no acceptance criteria and aren't built.
+  - Every story has a status line, as the brief asks: "**Status:** Implemented" for S-1 to S-6, "**Status:** Not implemented" for S-7 and S-8. (Phase 5 review.)
 - **Worked examples.** W-1 and W-2, which the user checked by hand, must be in the tests. The full set, W-1 to W-14, is in `docs/user-stories.md`. W-14 is the one blocked example: it shows M-11, not results.
 
 - **D-25 What "stand out" means (S-3).** When the exact net benefit is below 0, a warning shows at the top of the results ("This program costs more than it returns in Year 1"). Negative figures look different from ordinary ones, without relying on color alone. (Was P-08.)
@@ -158,7 +176,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 - **D-27 Clear all details (S-6).** No confirmation step. Enter never triggers it. Focus moves to the first field. (Was P-10.)
 - **D-28 Errors and the error summary (S-2, S-6).** Error messages stay until the next Calculate. In the error summary, "Use a dot for decimals, e.g. 12.5" is prefixed with the field label, because that message doesn't name the field. (Was P-11.)
 - **D-29 Criteria for every story.** Accessibility and delivery criteria (AC-41 to AC-51) apply to every story, rather than belonging to new stories that the user didn't list. (Was P-12.)
-- **D-30 Page wording.** The page title and main heading are "Training ROI Calculator" (N-14), followed by a one-line introduction (N-15). With JavaScript off, the page shows N-16. The results area is empty before the first Calculate. (Phase 3 review.)
+- **D-30 Page wording.** The page title and main heading are "Training ROI Calculator" (N-14), followed by a one-line introduction (N-15). With JavaScript off, the page shows N-16. Before the first Calculate, and whenever neither the results nor N-09 show, the results area shows N-30 ("Your Year 1 results will appear here."). If the page is opened without its server, for example straight from the file system, N-29 says how to start it, and `app.js` hides it once it runs. (Phase 3 review. N-29 and N-30 added in the phase 5 plan review: a reviewer double-clicking `index.html` mustn't get a blank page, and half an empty laptop screen looked unfinished.)
 - **D-31 Screen-reader announcements (AC-44).** "Results updated." alone isn't enough when there's a warning, so the warning is announced too. (Phase 3 review.)
   - Results appear: "Results updated." (N-17).
   - Results appear with the warning: "Results updated. This program costs more than it returns in Year 1." (N-23).
@@ -172,17 +190,36 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 - **D-36 All wording is in the catalog, no exceptions.** The small templates that were unnumbered in phase 4 are now N-19 to N-23 ("{value}%", "{value} months", "(shown as …)", the error summary prefix and the announcement with the warning). The formulas in words are N-24 to N-28. `text.test.js` checks every one. The working's notation (the "=" at the start of each line, the operators, brackets, 12 and 100) isn't wording: AC-28 and AC-29 fix it character for character, and `view.test.js` checks it against them. (Phase 4 review.)
 - **D-37 Focus stays on Calculate when results appear.** The announcement (D-31) tells a screen reader user that results are there, so focus doesn't move. (Phase 4 review.)
 - **D-38 Test names.** Every test name starts with an AC ID, a D- ID (for a decision with no criterion of its own, such as D-17) or "Catalog:" (for a wording check). The AC coverage check in phase 6 must accept all three, and must fail on a D- ID that isn't in this file. (Phase 4 review.)
+- **D-39 Results scroll into view on a phone.** After Calculate shows results, `app.js` scrolls the results summary (heading, warning and five rows) just into view, instantly, with `scrollIntoView({ block: 'nearest' })`. On a phone the results would otherwise land below the screen edge. On a laptop they're already in view, so nothing moves. Focus stays on Calculate (D-37). (Phase 5 plan review.)
+- **D-40 Layout and look.** Clean and professional, like a tool a finance team would trust, and nothing flashy. (Phase 5 plan review.)
+  - From a 56rem (896px) wide window: the form on the left, about 22rem wide, and the results, working and assumptions down the right column. Below that, one column.
+  - System fonts only. Figures use tabular numerals, and result values are right-aligned.
+  - Errors, the warning and negative figures never rely on color alone: text, minus signs, thicker borders and left-edge bars carry the meaning.
+  - Light theme only. No animations or transitions.
+  - The Content-Security-Policy is sent by the server and repeated in a meta tag in `index.html`, minus `frame-ancestors`, so it also holds where the server can't send headers, such as GitHub Pages. Its `connect-src` follows D-41.
+  - On a wide, tall window the form stays in view (D-42).
+- **D-41 Chrome DevTools' own request gets through, and nothing else.** (Phase 5 review.)
+  - The problem: with DevTools open on a local page, Chrome asks the page's server for `/.well-known/appspecific/com.chrome.devtools.json`. `connect-src 'none'` blocked it, so the console showed two red CSP errors, one per policy. A reviewer who opens DevTools would take that for a broken app.
+  - The fix: `connect-src` allows exactly that file at `http://127.0.0.1:*` and `http://localhost:*`, in the header and the meta tag. The server has no such file and answers 404, which Chrome doesn't report. Checked on 2026-12-04 in Chrome 158 through its debugging protocol: two CSP errors before, no console entries after.
+  - What it allows: that one file name, at any port, on this computer only. The page still can't reach anything on another machine, or any other file on this one. Chrome doesn't make the request on hosts that aren't local, such as GitHub Pages (checked the same day with a non-local host name), so there's nothing to block there.
+  - It's Chrome's request, not the app's, so AC-50 still holds. In the Network panel it shows as a request from DevTools.
+  - Rejected: `connect-src 'self'`, which would let a script send anything to the page's own server; and leaving the errors, which look broken.
+  - The phase 5 self-check ran without DevTools open, so it never saw the request. Phase 6 browser checks run with DevTools open.
+- **D-42 The form stays in view on wide screens.** In the two-column layout the form is sticky, 1rem from the top of the window, so a Finance Approver reading the working can check each line against the inputs without scrolling back up. (Phase 5 review.)
+  - Only when the window is at least 39rem (624px) tall. The form is 37.2rem tall when results show, and on a shorter window a sticky form would cut off its own buttons, so there it scrolls with the page.
+  - Never in the one-column layout, where it would cover the results.
+  - Errors never show alongside results, so the taller form with errors never needs to stick.
 
 There are no open proposals.
 
 ## Folder layout
 
 ```
-README.md                         How to run (Node 22 or later) and test; assumptions; known limitations
+README.md                         Exactly what the brief lists (see phase 6)
 CLAUDE.md                         This file
 package.json                      Scripts only (start, test) and engines >=22. No dependencies.
 scripts/serve.js                  Local static server, Node built-ins only
-src/index.html                    Structure only. Its only text is <title> (N-14) and <noscript> (N-16)
+src/index.html                    Structure only. Its only text is <title> (N-14), <noscript> (N-16) and the start hint (N-29)
 src/styles.css
 src/app.js                        Thin: passes events to view.js, writes the screen model into the page, moves focus (D-23)
 src/view.js                       Pure: state changes and the screen model
@@ -237,7 +274,7 @@ The split of `src/` and the test files was settled in `docs/architecture.md`, ap
 
 ## Notes for the delivery write-up
 
-Use these in `docs/delivery-notes.md` (phase 7) and the README.
+Use these in `docs/delivery-notes.md` (phase 7). The README sticks to the brief's list (phase 6).
 
 ### Why exact maths (D-17)
 

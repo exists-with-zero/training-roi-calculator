@@ -20,6 +20,7 @@ const shownRow = (w) => [w.shown.totalCost, w.shown.annualBenefit, w.shown.netBe
 
 const W1 = byId('W-1').typed;
 const N09 = 'Inputs changed. Select Calculate to see updated results.';
+const N30 = 'Your Year 1 results will appear here.';
 const M01_ALL = [
   'Enter the number of learners',
   'Enter the license cost per learner',
@@ -30,7 +31,7 @@ const M01_ALL = [
 
 // ---------- Before anything happens ----------
 
-test('D-30: before the first Calculate, the page has its heading and empty fields, and nothing else', () => {
+test('D-30: before the first Calculate, the page has its heading, empty fields and N-30 in the results area, and nothing else', () => {
   const s = view(initialState());
   assert.deepEqual(s.page, {
     heading: 'Training ROI Calculator',
@@ -43,6 +44,7 @@ test('D-30: before the first Calculate, the page has its heading and empty field
   assert.equal(s.errorSummary, null);
   assert.equal(s.notice, null);
   assert.equal(s.results, null);
+  assert.equal(s.resultsPlaceholder, N30);
   assert.equal(s.focus, null);
   assert.equal(s.announce, null);
 });
@@ -67,6 +69,36 @@ test('AC-02: results are headed "Year 1 results" and labeled as in N-04, in that
   const s = calculateWith(W1);
   assert.equal(s.results.heading, 'Year 1 results');
   assert.deepEqual(s.results.rows.map((r) => r.label), ['Total cost', 'Annual benefit', 'Net benefit', 'ROI', 'Payback period']);
+});
+
+test('AC-02: N-30 goes when results show, and stays away while N-09 shows', () => {
+  assert.equal(calculateWith(W1).resultsPlaceholder, null);
+  const changed = screenAfter([...enter(W1), CALCULATE, type('learners', '5')]);
+  assert.equal(changed.notice, N09);
+  assert.equal(changed.resultsPlaceholder, null);
+});
+
+test('AC-02: N-30 shows when Calculate finds errors and no results are showing', () => {
+  assert.equal(calculateWith({ ...W1, learners: '' }).resultsPlaceholder, N30);
+  // Results, then an invalid change and Calculate: the results go, so N-30 is back.
+  const s = screenAfter([...enter(W1), CALCULATE, type('learners', ''), CALCULATE]);
+  assert.equal(s.results, null);
+  assert.equal(s.notice, null);
+  assert.equal(s.resultsPlaceholder, N30);
+});
+
+test('AC-02: exactly one of the results, N-09 and N-30 fills the results area, in every state', () => {
+  const screens = [
+    view(initialState()),
+    calculateWith(W1),
+    calculateWith({ ...W1, hoursSaved: 'abc' }),
+    screenAfter([...enter(W1), CALCULATE, type('learners', '9')]),
+    screenAfter([...enter(W1), CALCULATE, CLEAR]),
+    screenAfter(enter(W1)),
+  ];
+  for (const s of screens) {
+    assert.equal([s.results, s.notice, s.resultsPlaceholder].filter((x) => x !== null).length, 1);
+  }
 });
 
 test('AC-03: amounts, ROI, payback and negative values are formatted as specified', () => {
@@ -370,6 +402,7 @@ test('AC-40: Clear all empties every field and removes everything else, from any
     assert.equal(s.errorSummary, null, name);
     assert.equal(s.notice, null, name);
     assert.equal(s.results, null, name);
+    assert.equal(s.resultsPlaceholder, N30, name);
     assert.equal(s.focus, 'learners', name);
   }
 });

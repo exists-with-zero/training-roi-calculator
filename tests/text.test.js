@@ -7,6 +7,12 @@ import {
   LABELS, NAMES, HINTS, MESSAGES, TEXT, RESULT_LABELS, ASSUMPTIONS, FORMULAS, message, fill,
 } from '../src/text.js';
 import { DOC_MESSAGES, DOC_TEXT, DOC_ASSUMPTIONS, DOC_FIELDS, codeBlockAfter, groups } from './fixtures/catalog.js';
+import { readFileSync } from 'node:fs';
+
+// index.html holds the only text that must exist before JavaScript runs (D-30).
+// Read when a test needs it, so a missing file fails only those tests.
+const page = () => readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+const START_HINT = /<p id="start-hint"[^>]*>([^<]*)<\/p>/;
 
 const KEYS = ['learners', 'licenseCost', 'trainingHours', 'hourlyCost', 'hoursSaved'];
 const ids = (prefix, count) => Array.from({ length: count }, (_, i) => `${prefix}-${String(i + 1).padStart(2, '0')}`);
@@ -26,8 +32,8 @@ test('Catalog: every error message M-01 to M-12 matches, character for character
   assert.deepEqual(MESSAGES, DOC_MESSAGES);
 });
 
-test('Catalog: every screen text N-01 to N-28 matches, character for character', () => {
-  assert.deepEqual(Object.keys(DOC_TEXT), ids('N', 28));
+test('Catalog: every screen text N-01 to N-30 matches, character for character', () => {
+  assert.deepEqual(Object.keys(DOC_TEXT), ids('N', 30));
   assert.deepEqual(TEXT, DOC_TEXT);
 });
 
@@ -133,5 +139,26 @@ test('AC-24: message never returns a half-filled sentence', () => {
 test('AC-24: fill refuses to leave a placeholder empty', () => {
   for (const id of ['N-19', 'N-20', 'N-21', 'N-22', 'N-23']) {
     assert.throws(() => fill(TEXT[id], {}), /No value/, id);
+  }
+});
+
+test('D-30: index.html has the title N-14, the noscript text N-16 and the start hint N-29', () => {
+  assert.equal(page().match(/<title>([^<]*)<\/title>/)[1], DOC_TEXT['N-14']);
+  const noscript = page().match(/<noscript>([\s\S]*?)<\/noscript>/)[1].replace(/<[^>]+>/g, '').trim();
+  assert.equal(noscript, DOC_TEXT['N-16']);
+  assert.equal(page().match(START_HINT)[1].trim(), DOC_TEXT['N-29']);
+});
+
+test('D-36: index.html has no other text, and no attribute that holds wording', () => {
+  const html = page();
+  const rest = html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<title>[^<]*<\/title>/, '')
+    .replace(/<noscript>[\s\S]*?<\/noscript>/, '')
+    .replace(START_HINT, '')
+    .replace(/<[^>]+>/g, '');
+  assert.equal(rest.trim(), '', 'visible text outside title, noscript and the start hint');
+  for (const attribute of ['aria-label', 'placeholder', 'alt', 'title', 'value', 'aria-description']) {
+    assert.doesNotMatch(html, new RegExp(`\\s${attribute}=`), `index.html has a ${attribute} attribute`);
   }
 });

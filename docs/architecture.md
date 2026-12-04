@@ -13,14 +13,14 @@ How the calculator is split into files, what each one does, and how each is test
 
 | File | Does | Doesn't |
 |---|---|---|
-| `text.js` | All wording: labels, hints, M-01 to M-12, N-01 to N-28, A-1 to A-6 | Any logic beyond filling in placeholders such as {Label} and {value} |
+| `text.js` | All wording: labels, hints, M-01 to M-12, N-01 to N-30, A-1 to A-6 | Any logic beyond filling in placeholders such as {Label} and {value} |
 | `validate.js` | Checks the five raw texts against D-05 and D-06. Returns clean decimal strings, or one message ID per field, including M-11 | Wording, arithmetic (it asks `exact.js` to compare and for the total cost), the page |
 | `exact.js` | The five formulas, exactly, with BigInt. Rounding half away from zero (D-16). Comparing two values | Reading user text, commas, wording, the page |
 | `format.js` | Thousands separators and decimal padding: "40000.00" → "40,000.00" | Rounding, wording, `Intl` or the browser's locale |
 | `view.js` | State changes (typing, Calculate, Clear all) and the screen model: every text, value, visibility flag and announcement | The page, arithmetic |
-| `app.js` | Listens for events, calls `update` and `view`, writes the screen model into the page, moves focus | Any rule or wording |
-| `index.html` | Empty structure with ids | Visible text, except `<title>` (N-14) and `<noscript>` (N-16), which a test checks against `text.js` |
-| `styles.css` | Layout and the visual states: error, warning, negative | — |
+| `app.js` | Listens for events, calls `update` and `view`, writes the screen model into the page, moves focus, and scrolls new results into view on a narrow screen (D-39) | Any rule or wording |
+| `index.html` | Empty structure with ids, and the Content-Security-Policy as a meta tag | Visible text, except `<title>` (N-14), `<noscript>` (N-16) and the start hint (N-29), which `text.test.js` checks against the catalog |
+| `styles.css` | Layout and the visual states: error, warning, negative (D-40); the form stays in view on wide, tall windows (D-42) | Animation, web fonts |
 
 The local server is `scripts/serve.js`, outside `src/`.
 
@@ -64,7 +64,7 @@ These are everything each module exports.
 
 ### text.js
 
-- `LABELS`, `NAMES` ({name} in messages), `HINTS`, `MESSAGES` (the M- templates), `TEXT` (N-01 to N-28), `RESULT_LABELS` (N-04 split into five), `FORMULAS` (N-24 to N-28, keyed by result) and `ASSUMPTIONS`.
+- `LABELS`, `NAMES` ({name} in messages), `HINTS`, `MESSAGES` (the M- templates), `TEXT` (N-01 to N-30), `RESULT_LABELS` (N-04 split into five), `FORMULAS` (N-24 to N-28, keyed by result) and `ASSUMPTIONS`.
 - N-19 to N-23 are small templates, such as "{value} months" and "{exact} (shown as {rounded})". `view.js` fills them in by ID like any other text (D-36).
 - `fill(template, values)` fills in placeholders, and throws rather than leave one empty.
 - `message(id, fieldKey, maximum)` returns the full sentence for an M- message.
@@ -80,6 +80,7 @@ These are everything each module exports.
   fields:       [{ key, label, hint, value, error, inputMode }]
   errorSummary: null | { heading, items: [{ field, text }] }
   notice:       null | N-09
+  resultsPlaceholder: null | N-30                                until there are results or N-09
   results:      null | { heading, warning, rows: [{ label, value, note, negative }],
                          working: { heading, blocks: [{ title, lines }], note },
                          assumptions: { heading, items } }
@@ -87,7 +88,7 @@ These are everything each module exports.
   announce:     null | N-17 | N-23 | N-09 | N-18                 one-shot (D-31)
   ```
 
-Before the first Calculate, `results` and `notice` are both null, so the results area is empty (D-30). The working is an ordinary section, always shown with the results, not a collapsible `<details>` (D-32).
+Exactly one of `results`, `notice` and `resultsPlaceholder` fills the results area at any time. Before the first Calculate it's N-30 (D-30). The working is an ordinary section, always shown with the results, not a collapsible `<details>` (D-32).
 
 ## From keystroke to screen
 
@@ -113,8 +114,8 @@ Two traces:
 
 ## Where the wording lives
 
-- **`text.js` is the only file with user-facing text.** `validate.js` returns message IDs and `view.js` looks up the words. `index.html` holds only `<title>` and `<noscript>`, which must exist before JavaScript runs.
-- **`text.test.js` keeps the docs and the code in step.** It reads the catalog in `user-stories.md` and checks every M-, N- and A- text in `text.js` character for character, and from phase 5 the two static texts in `index.html` too.
+- **`text.js` is the only file with user-facing text.** `validate.js` returns message IDs and `view.js` looks up the words. `index.html` holds only `<title>`, `<noscript>` and the start hint (N-29), which must exist before JavaScript runs. `app.js` hides the start hint when it starts, so it shows only if the page's JavaScript can't run, for example when `index.html` is opened straight from the file system. With JavaScript off, `@media (scripting: none)` hides it and N-16 shows instead.
+- **`text.test.js` keeps the docs and the code in step.** It reads the catalog in `user-stories.md` and checks every M-, N- and A- text in `text.js` character for character. It checks the three static texts in `index.html` too, and that the page has no other text.
 
 ## Testing
 
@@ -125,12 +126,12 @@ Two traces:
 | `exact.test.js` | `compare`. `totalCost`, including W-13 and W-14. `calculate` on W-1 to W-13: exact and rounded values and both flags, including W-8 (`netIsNegative` true, `paybackOver12` false). Half away from zero, including negatives. Never '-0'. Rejects malformed strings | AC-01, AC-03, AC-05, AC-12, AC-22, AC-25, AC-26, AC-33, AC-34 |
 | `validate.test.js` | Every field-by-case table, which message wins when several apply, when M-04 applies (D-35), M-11 including W-14 and the 0.005 boundary, never throwing | AC-01, AC-07 to AC-24, AC-32 |
 | `format.test.js` | Grouping, padding, negatives, exact amounts kept whole. The same output when the default locale is German | AC-03, AC-04, AC-29 |
-| `text.test.js` | `text.js` matches the catalog, N-19 to N-28 included; messages never come back half filled. From phase 5, the two static texts in `index.html` too | AC-07, AC-12, AC-14, AC-16, AC-17, AC-24, and every wording AC through the catalog |
+| `text.test.js` | `text.js` matches the catalog, N-19 to N-30 included; messages never come back half filled. The three static texts in `index.html`, and no other text or wording attributes there | AC-07, AC-12, AC-14, AC-16, AC-17, AC-24, and every wording AC through the catalog |
 | `view.test.js` | State changes and the screen model. A named W-8 test: warning yes, "Does not pay back", no note. The warning with net benefit shown as 0.00 (D-34). The announcement texts, with N-09 announced only once | AC-01 to AC-03, AC-23 to AC-26, AC-28 to AC-37, AC-40, AC-44 |
 | `random-comparison.test.js` | At least 10,000 seeded valid inputs against an independent reference that uses exact fractions, including the warning and note flags. Inputs whose total cost would show as 0.00 must get M-11 | AC-06 |
-| `source-rules.test.js` | Static checks on `src/`: BigInt only in `exact.js`; no `innerHTML`, `Intl`, `toLocaleString` or `parseFloat`; pure modules stay pure; imports go one way; no fetch, storage or cookies | AC-50 (also enforces D-17, D-19 and D-23) |
+| `source-rules.test.js` | Static checks on `src/`: BigInt only in `exact.js`; no `innerHTML`, `Intl`, `toLocaleString` or `parseFloat`; pure modules stay pure; imports go one way; no fetch, storage or cookies. `app.js` has no wording and uses only ids that `index.html` has. `index.html` loads only `styles.css` and `app.js`, and repeats the CSP in a meta tag before them. The server's CSP header is the meta tag's policy plus `frame-ancestors`, and `connect-src` reaches nothing but DevTools' file on this computer. `styles.css` has no motion, and makes the form sticky only on wide, tall windows | AC-50 (also enforces D-17, D-19, D-23, D-40, D-41 and D-42) |
 | `integration.test.js` (phase 6) | Raw text to screen model through the real modules: W-1 to W-14, plus a sweep of valid and invalid text that looks for NaN, Infinity, null or empty values | AC-01, AC-24 |
-| `smoke.test.js` (phase 6) | Starts `serve.js`. Every file loads with the right type. 404 outside `src/`. Listens on 127.0.0.1 only. Moves to the next port when the first is busy. `package.json` has no dependencies and requires Node 22 or later | AC-47, AC-48, AC-49 |
+| `smoke.test.js` (phase 6) | Starts `serve.js`. Every file loads with the right type. 404 outside `src/`. Listens on 127.0.0.1 only. Moves to the next port when the first is busy. The CSP header is the meta tag's policy plus `frame-ancestors`. `package.json` has no dependencies and requires Node 22 or later | AC-47, AC-48, AC-49 |
 | `ac-coverage.test.js` (phase 6) | Every AC has a test or a manual check, and no test names an unknown AC | AC-51 |
 | `acceptance/*.test.js` (phase 6) | Written by the QA subagent from the docs only | Any |
 | `manual-checks.md` | What only a person can check in a browser | AC-27, AC-38, AC-39, AC-41 to AC-43, AC-45, AC-46, plus the manual halves of AC-04, AC-35, AC-40, AC-44, AC-47 and AC-50 |
@@ -142,9 +143,10 @@ Phase 4 builds `exact`, `validate`, `format`, `text` and `view`, with their test
 - Uses only Node's built-in modules, and answers only GET and HEAD.
 - Listens on 127.0.0.1, starting at port 8080, or at the `PORT` environment variable if it's set.
 - **If the port is busy, it tries the next one up, for up to 20 ports** (D-12). It prints the address it's serving at, for example `Training ROI Calculator: http://127.0.0.1:8081`. It stops with a message only if all 20 are busy. A reviewer's first `npm start` shouldn't fail because something else is using 8080.
-- Serves only files inside `src/`, and returns 404 for anything else.
+- Serves only `.html`, `.css` and `.js` files inside `src/`, checked after following any links, and returns 404 for anything else.
+- Sends `Content-Security-Policy` (`default-src 'self'; connect-src http://127.0.0.1:*/.well-known/appspecific/com.chrome.devtools.json http://localhost:*/.well-known/appspecific/com.chrome.devtools.json; img-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`), so the browser itself blocks any request beyond the app's own files (AC-50). The one exception in `connect-src` is the file Chrome asks for when DevTools is open on a local page, so the console stays clear. It's allowed on this computer only, and the server answers it with 404 (D-41). It also sends `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and `Cache-Control: no-store`. `index.html` repeats the policy in a meta tag, minus `frame-ancestors`, for hosts that can't send headers, such as GitHub Pages (D-40).
 - Sends `.js` files as `text/javascript`, because browsers refuse to run ES modules sent with any other type.
-- Exports `startServer(port)` for the smoke test, which resolves to the address it ended up on. Runs on its own under `npm start`.
+- Exports `startServer(port)` for the smoke test, which resolves to `{ server, port, url }`, and `CONTENT_SECURITY_POLICY`. Runs on its own under `npm start`.
 
 ## Design decisions
 
@@ -153,4 +155,6 @@ Phase 4 builds `exact`, `validate`, `format`, `text` and `view`, with their test
 - **Inputs are `type="text"` with an `inputmode`:** `numeric` for learners, `decimal` for the others.
 - **`app.js` writes an input's value only when it differs from the screen model.** That way typing never moves the cursor, and Clear all still empties the fields.
 - **Settled in the phase 3 review:** the port fallback (D-12), separate flags for the warning and the note (D-20), the page wording (D-30), the announcements (D-31), and the working always open (D-32).
+- **Settled in the phase 5 plan review:** results scroll into view on a phone (D-39), the layout and look (D-40), the start hint (N-29) and the results placeholder (N-30).
+- **Settled in the phase 5 review:** DevTools' own request allowed through the CSP, and nothing else (D-41), and the form stays in view on wide, tall windows (D-42).
 - **Settled in the phase 4 review:** a total cost that would show as 0.00 is blocked (D-33), the warning stays when net benefit shows 0.00 (D-34), M-04 only when the commas are the only problem (D-35), every template numbered in the catalog (D-36), focus stays on Calculate (D-37), and the three kinds of test name (D-38).

@@ -20,6 +20,7 @@ This file specifies what the app must do. It's written so that someone who never
 - **"Accepted (x)"** means the field shows no message, and x is the value as the app read it and as the working shows it.
 - **Other fields.** Unless an example says otherwise, every field it doesn't mention holds W-1's value: 50 · 400 · 10 · 40 · 2.
 - **Selecting Calculate** means clicking the Calculate button or pressing Enter in any field.
+- **Status** says whether a story is built in this version: Implemented or Not implemented.
 
 ## Fields
 
@@ -86,6 +87,8 @@ A field shows at most one message: the first in this table that applies, top to 
 | N-26 | Formula in words for net benefit, in the working (AC-28) | Annual benefit − Total cost |
 | N-27 | Formula in words for ROI, in the working (AC-28) | Net benefit ÷ Total cost × 100 |
 | N-28 | Formula in words for payback period, in the working (AC-28) | Total cost ÷ (Annual benefit ÷ 12) |
+| N-29 | Shown until the calculator starts, for example when `src/index.html` is opened straight from the file system, where browsers block its JavaScript. Hidden when JavaScript is off, where N-16 shows instead (D-30) | To open this calculator, run npm start in the project folder, then go to the address it prints. |
+| N-30 | In the results area whenever neither the results nor N-09 show, including before the first Calculate (AC-02, D-30) | Your Year 1 results will appear here. |
 
 ### Assumptions
 
@@ -202,10 +205,13 @@ Total cost is (0 + 0.01 × 0.01) × 1 = exactly 0.0001, which would show as 0.00
 
 **Job:** J-1 · **Role:** L&D Manager
 
+**Status:** Implemented
+
 As an L&D manager, I want to enter five figures about a training program and get its total cost, annual benefit, net benefit, ROI and payback period, so that I can show finance what it returns against what it costs.
 
 - **AC-01 Worked examples** (Automated). Given the inputs of any worked example W-1 to W-13, when I select Calculate, then the five results show exactly as in that example's "Shown" figures.
 - **AC-02 Results layout** (Automated). Given valid inputs, when I select Calculate, then a section headed "Year 1 results" (N-03) shows the five results, labeled as in N-04 and in that order.
+  - Before the first Calculate, and whenever neither the results nor N-09 show, the results area shows "Your Year 1 results will appear here." (N-30) instead. That includes after Clear all, and after Calculate finds errors when no results are showing.
 - **AC-03 Number format** (Automated). Results are formatted like this:
   - **Amounts** have commas between thousands, exactly 2 decimal places and no currency symbol: 40,000.00 · 0.01 · 110,000,000,000.00.
   - **ROI** has 1 decimal place and a percent sign (N-19): 20.0% · 1,746.2% · 19,199,900.0%.
@@ -222,6 +228,8 @@ As an L&D manager, I want to enter five figures about a training program and get
 ### S-2 Clear messages for blank, wrongly formatted or out-of-range inputs
 
 **Job:** J-1 · **Role:** L&D Manager
+
+**Status:** Implemented
 
 As an L&D manager, I want a clear message when an input is blank, in the wrong format or out of range, so that I fix it rather than take a wrong number to finance.
 
@@ -413,6 +421,8 @@ In the summary, M-04 is prefixed with the field label and a colon (N-22), becaus
 
 **Job:** J-2 · **Role:** L&D Manager
 
+**Status:** Implemented
+
 As an L&D manager, I want a negative ROI and a payback beyond 12 months to stand out, so that I see a weak case before I take it to finance.
 
 - **AC-25 Warning** (Automated). Given the exact net benefit is below 0, when results show, then "This program costs more than it returns in Year 1" (N-05) appears at the top of the results.
@@ -429,6 +439,8 @@ As an L&D manager, I want a negative ROI and a payback beyond 12 months to stand
 ### S-4 See how each result was worked out, and what it assumes
 
 **Job:** J-3 · **Role:** Finance Approver
+
+**Status:** Implemented
 
 As a finance approver, I want to see each formula with the numbers that were entered, plus the assumptions behind them, so that I can check the working and push back on specific steps.
 
@@ -493,6 +505,8 @@ As a finance approver, I want to see each formula with the numbers that were ent
 
 **Job:** J-3 · **Role:** Finance Approver
 
+**Status:** Implemented
+
 As a finance approver, I want a zero cost or a zero benefit to produce a plain statement instead of a meaningless number, so that I'm never asked to check a figure like Infinity% or 0.0 months.
 
 - **AC-32 Total cost of 0.00** (Automated). Given all five fields pass but total cost would show as 0.00, when I select Calculate:
@@ -523,6 +537,8 @@ A zero hourly cost is stopped earlier by M-09 (see AC-10).
 
 **Job:** J-1 · **Role:** L&D Manager
 
+**Status:** Implemented
+
 As an L&D manager trying different values, I want old results to clear as soon as I change an input, and a way to start again, so that the figures I see always match the inputs on screen.
 
 - **AC-35 Changing an input clears the results** (Both).
@@ -536,6 +552,7 @@ As an L&D manager trying different values, I want old results to clear as soon a
 - **AC-40 Clear all** (Both). Given any state, when I select Clear all (N-02):
   - All five fields are empty.
   - No results, warning, working, assumptions, error messages, error summary or N-09 show.
+  - The results area shows N-30 again.
   - Focus moves to Number of learners.
   - There's no confirmation step, because there are only five figures to retype.
   - Selecting Calculate straight afterwards shows the five M-01 messages from AC-07.
@@ -543,6 +560,8 @@ As an L&D manager trying different values, I want old results to clear as soon a
 ### S-7 Share or export a summary (backlog, not built)
 
 **Job:** J-1 · **Role:** L&D Manager
+
+**Status:** Not implemented
 
 As an L&D manager, I want to share or export a summary of the inputs, results and working, so that finance can check it without retyping my figures.
 
@@ -555,6 +574,8 @@ This story isn't in this version, so it has no acceptance criteria and nothing t
 ### S-8 Compare two programs (backlog, not built)
 
 **Job:** J-1 · **Role:** L&D Manager
+
+**Status:** Not implemented
 
 As an L&D manager, I want to compare two programs side by side, so that I can recommend the better one.
 
@@ -585,7 +606,11 @@ These criteria don't belong to any single story: every story has to meet them. T
 
 ### Delivery
 
-- **AC-46 Browsers** (Manual). The checks in `tests/manual-checks.md` pass in current Chrome, Edge, Firefox and Safari.
+- **AC-46 Browsers** (Manual). The brief asks for an app that "runs in a current version of Chrome, Edge, Firefox OR Safari", so one browser is enough.
+  - The checks in `tests/manual-checks.md` pass in a current version of Chrome and of Safari.
+  - Firefox is checked too if there's time. If it isn't, the delivery notes say so.
+  - Edge isn't tested separately: it uses the same engine as Chrome.
+  - `tests/manual-checks.md` has a results column for each of Chrome, Safari and Firefox.
 - **AC-47 Runs locally** (Both). With only Node 22 or later installed and no internet connection, from a fresh copy:
   - `npm start` serves the app at an address on 127.0.0.1.
   - `npm test` runs every test.

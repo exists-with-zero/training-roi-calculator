@@ -71,6 +71,8 @@ export const TEXT = {
   'N-26': 'Annual benefit − Total cost',
   'N-27': 'Net benefit ÷ Total cost × 100',
   'N-28': 'Total cost ÷ (Annual benefit ÷ 12)',
+  'N-29': 'To open this calculator, run npm start in the project folder, then go to the address it prints.',
+  'N-30': 'Your Year 1 results will appear here.',
 };
 
 // N-04 lists the five result labels in display order.

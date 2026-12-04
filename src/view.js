@@ -86,6 +86,8 @@ export function view(state) {
     errorSummary: state.errors ? errorSummary(state.errors) : null,
     notice: state.inputsChanged ? TEXT['N-09'] : null,
     results: state.calculation ? results(state.calculation) : null,
+    // The results area is never empty: N-30 fills it until there are results or N-09 (D-30).
+    resultsPlaceholder: state.calculation || state.inputsChanged ? null : TEXT['N-30'],
     focus: state.focus,
     announce: state.announce,
   };

@@ -48,7 +48,7 @@ When two of these conflict, the one higher up wins.
 2. **Clear when something's wrong.** Every rejected input says what to do instead.
 3. **Open to checking.** Finance can see the working and the assumptions.
 4. **Easy to run and review.** No accounts, keys, installs or internet beyond Node.
-5. **Accessible and works in all four browsers** (Chrome, Edge, Firefox, Safari), meeting WCAG 2.1 AA.
+5. **Accessible and works in a current browser**, meeting WCAG 2.1 AA. The brief says the app "runs in a current version of Chrome, Edge, Firefox OR Safari", so one browser is enough. It's tested in Chrome and Safari, and in Firefox if there's time (AC-46).
 6. **Visual polish.** Clean and readable, but last.
 
 ## Non-goals for this version

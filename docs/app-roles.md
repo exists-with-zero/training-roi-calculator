@@ -2,12 +2,16 @@
 
 The app has two kinds of user. Both use the same single screen, and there are no accounts, logins or permissions. The roles differ in what each person is trying to do, not in what they can access.
 
+Each role starts with one sentence in the brief's format: "A [role] is [who and their situation]. They can [what they see and do in the app]. They must never [what the app must prevent]." The table under it gives the detail.
+
 | Role | Jobs (`jobs-to-be-done.md`) | Stories (`user-stories.md`) |
 |---|---|---|
 | L&D Manager | J-1 Get the training budget approved; J-2 Find out early when a program won't pay off | S-1, S-2, S-3, S-6, plus backlog stories S-7 and S-8 |
 | Finance Approver | J-3 Check how the return was worked out | S-4, S-5 |
 
 ## L&D Manager (primary user)
+
+An L&D Manager is the person who runs learning and development for a team or company, and who needs finance to approve an online training program before buying it. They can enter five figures about the program, select Calculate to see its Year 1 total cost, annual benefit, net benefit, ROI and payback period, try other values, and start again with Clear all. They must never be shown a result that doesn't match the inputs on screen.
 
 | | |
 |---|---|
@@ -19,6 +23,8 @@ The app has two kinds of user. Both use the same single screen, and there are no
 | **Cost of getting it wrong** | They present a number that's wrong, or a weak case they could have caught, and lose credibility with finance. |
 
 ## Finance Approver (secondary user)
+
+A Finance Approver is someone in finance who approves or rejects spending, and who checks the manager's case before the program is bought. They can enter the manager's figures to get the same results, then check each step of "How this was calculated" and every assumption behind it. They must never get a different result from the same inputs than the manager did, or find a step in the working that doesn't add up on a calculator.
 
 | | |
 |---|---|

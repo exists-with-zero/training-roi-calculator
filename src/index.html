@@ -1,0 +1,108 @@
+<!doctype html>
+<!--
+  Structure only. All wording comes from text.js through the screen model,
+  except the three texts that must show before JavaScript runs: the title
+  (N-14), the noscript text (N-16) and the start hint (N-29). tests/text.test.js
+  checks them against the catalog in docs/user-stories.md.
+
+  The Content-Security-Policy below is the one scripts/serve.js sends, minus
+  frame-ancestors, which a meta tag can't carry (D-40). Its connect-src lets
+  through only the file Chrome DevTools asks for on a local page (D-41).
+-->
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:*/.well-known/appspecific/com.chrome.devtools.json http://localhost:*/.well-known/appspecific/com.chrome.devtools.json; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Training ROI Calculator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <noscript><p class="page-message">This calculator needs JavaScript to work.</p></noscript>
+  <p id="start-hint" class="page-message">To open this calculator, run npm start in the project folder, then go to the address it prints.</p>
+
+  <div id="app" class="page" hidden>
+    <header class="page-header">
+      <h1 id="heading"></h1>
+      <p id="intro" class="intro"></p>
+    </header>
+
+    <main class="layout">
+      <form id="form" class="panel form" novalidate aria-labelledby="heading">
+        <div id="error-summary" class="error-summary" tabindex="-1" aria-labelledby="error-summary-heading" hidden>
+          <h2 id="error-summary-heading"></h2>
+          <ul id="error-summary-list"></ul>
+        </div>
+
+        <div id="learners-field" class="field">
+          <label id="learners-label" for="learners"></label>
+          <p id="learners-hint" class="hint" hidden></p>
+          <p id="learners-error" class="error-message" hidden></p>
+          <input id="learners" name="learners" type="text" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div id="licenseCost-field" class="field">
+          <label id="licenseCost-label" for="licenseCost"></label>
+          <p id="licenseCost-hint" class="hint" hidden></p>
+          <p id="licenseCost-error" class="error-message" hidden></p>
+          <input id="licenseCost" name="licenseCost" type="text" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div id="trainingHours-field" class="field">
+          <label id="trainingHours-label" for="trainingHours"></label>
+          <p id="trainingHours-hint" class="hint" hidden></p>
+          <p id="trainingHours-error" class="error-message" hidden></p>
+          <input id="trainingHours" name="trainingHours" type="text" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div id="hourlyCost-field" class="field">
+          <label id="hourlyCost-label" for="hourlyCost"></label>
+          <p id="hourlyCost-hint" class="hint" hidden></p>
+          <p id="hourlyCost-error" class="error-message" hidden></p>
+          <input id="hourlyCost" name="hourlyCost" type="text" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div id="hoursSaved-field" class="field">
+          <label id="hoursSaved-label" for="hoursSaved"></label>
+          <p id="hoursSaved-hint" class="hint" hidden></p>
+          <p id="hoursSaved-error" class="error-message" hidden></p>
+          <input id="hoursSaved" name="hoursSaved" type="text" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div class="actions">
+          <button id="calculate" class="button button-primary" type="submit"></button>
+          <button id="clear" class="button button-secondary" type="button"></button>
+        </div>
+      </form>
+
+      <div class="results-area">
+        <p id="results-placeholder" class="panel placeholder" hidden></p>
+        <p id="notice" class="panel notice" hidden></p>
+
+        <section id="results" class="panel results" aria-labelledby="results-heading" hidden>
+          <div id="results-summary" class="results-summary">
+            <h2 id="results-heading"></h2>
+            <p id="warning" class="warning" hidden></p>
+            <dl id="result-rows" class="result-rows"></dl>
+          </div>
+
+          <section class="working" aria-labelledby="working-heading">
+            <h2 id="working-heading"></h2>
+            <div id="working-blocks"></div>
+            <p id="working-note" class="working-note"></p>
+          </section>
+
+          <section class="assumptions" aria-labelledby="assumptions-heading">
+            <h2 id="assumptions-heading"></h2>
+            <ol id="assumption-items"></ol>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <div id="announcer" class="visually-hidden" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
