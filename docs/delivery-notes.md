@@ -8,7 +8,9 @@ KnowledgeCity's customers are L&D managers, and the hard part of their job is us
 
 It's plain HTML, CSS and JavaScript with no dependencies. It runs on Node 22 or later with `npm start`, needs no internet connection, and sends nothing anywhere. Stories S-1 to S-6 are implemented. S-7 (share or export) and S-8 (compare programs) have acceptance criteria but aren't built.
 
-I directed the work and reviewed everything. Claude Code (Claude Opus 5.5) wrote all the code, tests and documents. Every decision is recorded, with its reason, in `CLAUDE.md`.
+I directed the work and reviewed everything. Claude Code (Claude Opus 5.5) wrote all the code, tests and documents. I also used Claude on claude.ai (Claude Opus 5.5) to talk through options and review the output. Every decision is recorded, with its reason, in `CLAUDE.md`.
+
+Time spent: about 5 hours in the Claude Code session, plus planning time beforehand.
 
 ## Key decisions
 

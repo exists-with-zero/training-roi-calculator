@@ -79,9 +79,11 @@ Checks that need a person in a browser, such as keyboard use and screen reader a
 
 The Claude Code desktop app, with Claude Opus 5.5. It wrote all the code, tests and documents, under my direction and review.
 
-I used two AI tools: Claude Code to write all the code, and Claude (claude.ai) to talk through options and review the output. Both the technical and the business direction were mine: who the app is for, what it must do, the architecture, the decisions and what to fix.
+I used two AI tools: Claude Code to write all the code, and Claude (claude.ai) to talk through options and review the output. Both the technical and the business direction were mine: who the app is for, what it must do, the architecture, the decisions and what to fix. On claude.ai I also used Claude Opus 5.5.
 
 The acceptance tests in `tests/acceptance/` were written by a separate Claude Code subagent on the same model, given only the docs and `CLAUDE.md`. `CLAUDE.md` records the decisions I made along the way.
+
+Time spent: about 5 hours in the Claude Code session, plus planning time beforehand.
 
 ## Code changed by hand
 
