@@ -278,6 +278,26 @@ Expected, each said once:
 | Result | | | |
 | Notes | | | |
 
+## AC-63 Calculate again with nothing changed
+
+With VoiceOver running (see AC-44):
+
+1. Type W-1, Tab to Calculate and press Space.
+2. Press Space again, without changing anything.
+3. Change License cost per learner to 600 (W-7), Tab to Calculate and press Space twice.
+4. Clear Number of learners, Tab to Calculate and press Space. Then Tab back to Calculate and press Space again.
+
+Expected:
+
+- Step 2: the same results stay, and "Results updated." is read out again.
+- Step 3: "Results updated. This program costs more than it returns in Year 1." is read out after each press.
+- Step 4: after each press, focus moves to the error summary and VoiceOver reads it. Nothing else is announced.
+
+| | Chrome | Safari | Firefox |
+|---|---|---|---|
+| Result | | | |
+| Notes | | | |
+
 ## AC-47 Runs locally
 
 On a computer with only Node 22 or later installed, or with this repository freshly downloaded into a new folder:

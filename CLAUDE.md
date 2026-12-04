@@ -353,13 +353,14 @@ The user's view, from the phase 4 review: this is the best proof that the tests 
   - This session didn't pick up `.claude/agents/qa-tester.md`, created mid-session, as an agent type. So a general-purpose subagent ran with the same instructions word for word, limited by instruction to Read, Grep, Glob, Write and Edit.
   - Its log shows it opened only `CLAUDE.md` and files in `docs/`, wrote only in `tests/acceptance/`, and ran no commands.
   - It wrote 10 files with 324 tests. All passed on their first run against the code, so no code changes were needed.
-  - It listed gaps in the spec, where the docs don't say what should happen. Ahmad reviews them after phase 6.
+  - It listed gaps in the spec, where the docs didn't say what should happen. After the phase 6 review, Ahmad had the app's existing behavior written in, with no behavior change: six cases became AC-60 to AC-65 under their stories, and the server's 405 and busy-port behavior went into `docs/architecture.md`.
+  - Each new criterion has tests named after it. Ten bugs were planted, one at a time, in a throwaway copy, and the new tests caught every one. Five of them failed no older test in the whole suite, QA's included: both AC-63 bugs (no repeated announcement, no repeated focus move), two AC-65 bugs (tabs not trimmed, a minus sign after a space missed) and the missing PORT hint when all 20 ports are busy.
 - **Claude's Chrome run** of `tests/manual-checks.md`:
   - Setup: Chrome 158, headless, with DevTools open, driven through the DevTools protocol.
   - 46 of 46 checks passed, including a second run with Chrome's locale set to German (AC-04).
   - The results are in Claude's phase 6 summary, not in the checklist, whose results columns are Ahmad's.
   - With DevTools docked, a 1280 × 720 window gives the page 725 × 633, so it shows the one-column layout, and results scroll into view as on a phone (D-39). That's the design, not a fault.
-- **Full suite:** 546 tests pass on Node 22.23.5 and Node 24.2.0.
+- **Full suite:** 546 tests passed on Node 22.23.5 and Node 24.2.0 at the end of phase 6. After AC-60 to AC-65 were added, 559 tests pass on both.
 
 ## Backlog (agreed to be out of scope for now)
 

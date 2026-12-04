@@ -6,7 +6,7 @@ This file specifies what the app must do. It's written so that someone who never
 
 - **IDs.**
   - `S-n`: stories.
-  - `AC-nn`: acceptance criteria, numbered through the whole file and never reused. AC-51 is retired: it became a testing rule (D-43), because it described the tests rather than the app.
+  - `AC-nn`: acceptance criteria, numbered across the whole file and never reused. AC-51 is retired: it became a testing rule (D-43), because it described the tests rather than the app. A criterion added later takes the next free number and sits with the criteria it belongs to, so AC-60 to AC-65 appear among older ones.
   - `W-n`: worked examples.
   - `M-nn`: error messages.
   - `N-nn`: other screen text.
@@ -395,6 +395,19 @@ Number of learners shows "Number of learners must be a whole number, e.g. 50". F
 | 12.340 | Average employee cost per hour | Accepted (12.34). Trailing zeros don't count as decimal places. |
 | 50.0 | Number of learners | Accepted (50). A whole number written with a decimal point. |
 
+**AC-65 Tabs, other spaces and other digits** (Automated). Text pasted from another document can hold characters that look like spaces or digits but aren't the ones typed on a keyboard.
+
+| Typed | Field | Result |
+|---|---|---|
+| A tab, then 50, then a tab | Number of learners | Accepted (50). Tabs and non-breaking spaces before or after a number are ignored, like spaces (AC-21). |
+| A non-breaking space, then 50, then a non-breaking space | Number of learners | Accepted (50) |
+| " -5" (a space, then -5) | Any field | "{Label} cannot be negative", for example "License cost per learner cannot be negative". Spaces before a minus sign don't hide it. |
+| Only a tab | Any field | "Enter the {name}", as for spaces (AC-08) |
+| "٥٠" (50 in Arabic-Indic digits) or "５０" (50 in full-width digits) | Number of learners | Number of learners must be a whole number, e.g. 50 |
+| "٥٠" or "５０" | Fields 2–5 | "{Label} must be a number, e.g. 40 or 12.5" |
+
+Only the digits 0 to 9 are read as digits.
+
 **AC-22 Very long numbers** (Automated).
 
 - "99999999999999999999" in Number of learners shows "Number of learners must be 100,000 or less".
@@ -435,6 +448,11 @@ As an L&D Manager, I want a negative ROI and a payback beyond 12 months to stand
   - W-12 shows "12.0 months" with the note, because its exact payback is 12.000125 (D-20).
   - W-6 shows "12.0 months" without the note, because its payback is exactly 12.
   - W-8's "Does not pay back" has no note. The warning already covers it.
+- **AC-64 Only figures shown below zero are marked** (Automated). Given results show, then a result is marked as negative (AC-27) only when its figure shows a minus sign. A negative exact value that shows as 0.00 or 0.0% has no minus sign, so it isn't marked. Total cost, annual benefit and payback period are never marked.
+  - W-7: net benefit -2,000.00 and ROI -4.0% are both marked.
+  - W-12: net benefit -0.50 is marked. ROI shows 0.0% and isn't.
+  - The AC-25 example, 1 · 0.12 · 0.4 · 0.01 · 1: ROI -3.2% is marked. Net benefit shows 0.00 and isn't.
+  - The warning (AC-25) shows in all three, because each exact net benefit is below 0.
 - **AC-27 Visible without relying on color** (Manual). The warning, a negative net benefit and a negative ROI look different from ordinary results. Their meaning never depends on color alone: the warning's text and the minus signs carry it.
 
 ### S-4 See how each result was worked out, and what it assumes
@@ -546,8 +564,15 @@ As an L&D Manager trying different values, I want old results to clear as soon a
   - Given results show, when I change any input (by typing, deleting or pasting), then the results, warning, working and assumptions disappear.
   - "Inputs changed. Select Calculate to see updated results." (N-09) shows where they were.
   - This happens even if I change a value and then change it back.
+- **AC-62 Changing an input when no results show** (Automated). Given no results show (before the first Calculate, after Clear all, or while error messages show), when I change an input, then N-09 doesn't show and nothing is announced. The results area keeps showing N-30. N-09 only ever takes the place of results (AC-35).
 - **AC-36 Error messages stay until Calculate** (Automated). Given error messages show, when I change an input, then the messages stay as they are until I select Calculate, which checks every field again.
+- **AC-60 The error summary stays until Calculate** (Automated). Given the error summary shows, when I change an input, even to a value that would pass, then the summary stays exactly as it was, with the same items and links, until I select Calculate. Like the field messages (AC-36), it describes the last Calculate. For example, with Number of learners empty and License cost per learner "12,5", typing 50 and 12.5 leaves both items in the summary until Calculate.
 - **AC-37 Calculate again** (Automated). Given N-09 or error messages show, when I select Calculate, then the screen shows the results or errors for the inputs as they are now.
+- **AC-61 Errors where "Inputs changed" was** (Automated). Given N-09 shows, when I select Calculate and an input is invalid, then N-09 goes, the error messages and the error summary show, focus moves to the summary (AC-43), and the results area shows N-30. For example: calculate W-1, clear Number of learners, then select Calculate.
+- **AC-63 Calculate again with nothing changed** (Both).
+  - Given results show, when I select Calculate again without changing anything, then the same results show and the announcement is made again: "Results updated." (N-17), or N-23 when the warning shows.
+  - Given error messages show, when I select Calculate again without changing anything, then the same messages show, focus moves to the error summary again, and nothing is announced.
+  - The automated test checks the screen and the announcement text. The manual check confirms that a screen reader reads the repeated announcement out.
 - **AC-38 What I typed is kept** (Manual). Selecting Calculate never changes or clears what I typed, whether or not there are errors.
 - **AC-39 Enter key** (Manual). Pressing Enter in any field does the same as selecting Calculate. It never triggers Clear all.
 - **AC-40 Clear all** (Both). Given any state, when I select Clear all (N-02):
@@ -636,21 +661,21 @@ These criteria don't belong to any single story: every story has to meet them. T
 | Role | Job | Story | Acceptance criteria |
 |---|---|---|---|
 | L&D Manager | J-1 Get the training budget approved | S-1 Calculate the Year 1 return | AC-01 to AC-06 |
-| L&D Manager | J-1 | S-2 Clear messages for bad inputs | AC-07 to AC-24 |
-| L&D Manager | J-1 | S-6 Change inputs and start again | AC-35 to AC-40 |
+| L&D Manager | J-1 | S-2 Clear messages for bad inputs | AC-07 to AC-24, AC-65 |
+| L&D Manager | J-1 | S-6 Change inputs and start again | AC-35 to AC-40, AC-60 to AC-63 |
 | L&D Manager | J-1 | S-7 Share or export a summary (Not implemented) | AC-52 to AC-55, not tested |
 | L&D Manager | J-1 | S-8 Compare two programs (Not implemented) | AC-56 to AC-59, not tested |
-| L&D Manager | J-2 Find out early when a program won't pay off | S-3 Make a loss or a long payback stand out | AC-25 to AC-27 |
+| L&D Manager | J-2 Find out early when a program won't pay off | S-3 Make a loss or a long payback stand out | AC-25 to AC-27, AC-64 |
 | Finance Approver | J-3 Check how the return was worked out | S-4 See the working and the assumptions | AC-28 to AC-31 |
 | Finance Approver | J-3 | S-5 Zero cost or zero benefit gets a proper message | AC-32 to AC-34 |
 | Both | All | Every story: accessibility and delivery | AC-41 to AC-50 |
 
-58 criteria in total. AC-51 is retired (D-43).
+64 criteria in total. AC-51 is retired (D-43).
 
-- 50 for the stories marked Implemented (S-1 to S-6) and for every story:
-  - 36 automated only.
+- 56 for the stories marked Implemented (S-1 to S-6) and for every story:
+  - 41 automated only.
   - 8 manual only: AC-27, AC-38, AC-39, AC-41 to AC-43, AC-45, AC-46.
-  - 6 both automated and manual: AC-04, AC-35, AC-40, AC-44, AC-47, AC-50.
+  - 7 both automated and manual: AC-04, AC-35, AC-40, AC-44, AC-47, AC-50, AC-63.
 - 8 for the stories marked Not implemented (S-7 and S-8): AC-52 to AC-59. They describe planned behavior and aren't tested.
 
 ## Known limitations

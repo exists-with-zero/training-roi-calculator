@@ -7,7 +7,7 @@
 // - A busy port moves it to the next one, for up to 20 ports (D-12).
 // - `npm start` prints the address, and package.json needs nothing installed (AC-47).
 //
-// Ports: this file uses 18700 to 18799. tests/acceptance/ uses 18600 and up.
+// Ports: this file uses 18700 to 18819. tests/acceptance/ uses 18600 to 18659.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
@@ -222,6 +222,18 @@ test('AC-47: a PORT that isn\'t a usable port number stops npm start with a mess
     const code = await run.exited;
     assert.equal(code, 1, `PORT=${port}`);
     assert.equal(run.output().err, `PORT must be a whole number from 1 to 65516, not "${port}".\n`, `PORT=${port}`);
+  }
+});
+
+test('D-12: when all 20 ports are busy, npm start names them, says how to choose another, and exits with code 1', async () => {
+  const blockers = await Promise.all(Array.from({ length: 20 }, (_, i) => occupy(18800 + i)));
+  try {
+    const run = serve('18800');
+    assert.equal(await run.exited, 1);
+    assert.equal(run.output().err, 'Ports 18800 to 18819 are all in use. Set PORT to a free port, for example: PORT=3000 npm start\n');
+    assert.equal(run.output().out, '');
+  } finally {
+    for (const blocker of blockers) blocker?.close();
   }
 });
 

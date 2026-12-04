@@ -192,6 +192,36 @@ test('AC-24: nothing on screen is ever NaN, Infinity, undefined, null, empty or 
   }
 });
 
+const LABELS = DOC_FIELDS.map((row) => row[1]);
+const NAMES = DOC_FIELDS.map((row) => row[3]);
+
+test('AC-65: a tab or a non-breaking space before and after a number is ignored, like a space', () => {
+  for (const text of ['\t50\t', ' 50 ']) {
+    const s = calculateWith({ ...W1, learners: text });
+    assert.equal(s.fields[0].error, null, JSON.stringify(text));
+    assert.deepEqual(rowValues(s), shownRow(byId('W-1')), JSON.stringify(text));
+    assert.equal(s.fields[0].value, text, 'what was typed is kept');
+  }
+});
+
+test('AC-65: " -5" shows "{Label} cannot be negative" and a field holding only a tab shows "Enter the {name}", in every field', () => {
+  for (const [i, key] of FIELD_ORDER.entries()) {
+    assert.equal(calculateWith({ ...W1, [key]: ' -5' }).fields[i].error, `${LABELS[i]} cannot be negative`, key);
+    assert.equal(calculateWith({ ...W1, [key]: '\t' }).fields[i].error, `Enter the ${NAMES[i]}`, key);
+  }
+});
+
+test('AC-65: digits other than 0 to 9, such as "٥٠" and "５０", aren\'t read as numbers: M-06 in learners, M-05 in fields 2 to 5', () => {
+  for (const text of ['٥٠', '５０']) {
+    for (const [i, key] of FIELD_ORDER.entries()) {
+      const s = calculateWith({ ...W1, [key]: text });
+      const expected = i === 0 ? 'Number of learners must be a whole number, e.g. 50' : `${LABELS[i]} must be a number, e.g. 40 or 12.5`;
+      assert.equal(s.fields[i].error, expected, `${key} ${text}`);
+      assert.equal(s.results, null, `${key} ${text}`);
+    }
+  }
+});
+
 // ---------- S-3 Stand out ----------
 
 test('AC-25: the warning shows at the top of the results for W-7, W-8 and W-12, and for no other example', () => {
@@ -244,6 +274,29 @@ test('D-25: a negative net benefit or ROI is marked negative; a figure that show
   assert.deepEqual(negatives('W-12'), [false, false, true, false, false]); // ROI shows 0.0%
   assert.deepEqual(negatives('W-1'), [false, false, false, false, false]);
   assert.deepEqual(negatives('W-6'), [false, false, false, false, false]);
+});
+
+const marks = (screen) => screen.results.rows.map((r) => [r.value, r.negative]);
+
+test('AC-64: a result is marked negative only when its figure shows a minus sign: W-7, W-12 and the AC-25 example', () => {
+  assert.deepEqual(marks(calculateWith(byId('W-7').typed)), [['50,000.00', false], ['48,000.00', false], ['-2,000.00', true], ['-4.0%', true], ['12.5 months', false]]);
+  // W-12's ROI is -0.00104…%, which shows as 0.0%, so it isn't marked.
+  assert.deepEqual(marks(calculateWith(byId('W-12').typed)), [['48,000.50', false], ['48,000.00', false], ['-0.50', true], ['0.0%', false], ['12.0 months', false]]);
+  // AC-25's example, 1 · 0.12 · 0.4 · 0.01 · 1: total cost 0.12 + 0.4 × 0.01 = 0.124, annual benefit 1 × 12 × 0.01 = 0.12,
+  // net benefit -0.004 (shows 0.00), ROI -0.004 ÷ 0.124 × 100 = -3.2258…% (shows -3.2%), payback 0.124 ÷ 0.01 = 12.4.
+  const ac25 = calculateWith({ learners: '1', licenseCost: '0.12', trainingHours: '0.4', hourlyCost: '0.01', hoursSaved: '1' });
+  assert.deepEqual(marks(ac25), [['0.12', false], ['0.12', false], ['0.00', false], ['-3.2%', true], ['12.4 months', false]]);
+  for (const screen of [calculateWith(byId('W-7').typed), calculateWith(byId('W-12').typed), ac25]) {
+    assert.equal(screen.results.warning, 'This program costs more than it returns in Year 1');
+  }
+});
+
+test('AC-64: total cost, annual benefit and payback are never marked, and no figure without a minus sign is, in any worked example', () => {
+  for (const w of WITH_RESULTS) {
+    const rows = calculateWith(w.typed).results.rows;
+    assert.deepEqual([rows[0], rows[1], rows[4]].map((r) => r.negative), [false, false, false], w.id);
+    for (const r of rows) assert.equal(r.negative, r.value.startsWith('-'), `${w.id} ${r.label}`);
+  }
 });
 
 // ---------- S-4 Working and assumptions ----------
@@ -361,6 +414,28 @@ test('AC-35: changing a value and changing it back still clears the results', ()
   assert.equal(s.fields[0].value, '50');
 });
 
+test('AC-62: changing an input before the first Calculate shows no N-09 and announces nothing; N-30 stays', () => {
+  const s = screenAfter([type('learners', '5'), type('learners', '50')]);
+  assert.equal(s.notice, null);
+  assert.equal(s.announce, null);
+  assert.equal(s.results, null);
+  assert.equal(s.resultsPlaceholder, N30);
+});
+
+test('AC-62: changing an input after Clear all, or while error messages show, shows no N-09 and announces nothing', () => {
+  const states = {
+    'after Clear all': run([...enter(W1), CALCULATE, CLEAR]),
+    'while errors show': run([...enter({ ...W1, learners: '' }), CALCULATE]),
+  };
+  for (const [when, state] of Object.entries(states)) {
+    const s = view(run([type('learners', '5'), type('learners', '50')], state));
+    assert.equal(s.notice, null, when);
+    assert.equal(s.announce, null, when);
+    assert.equal(s.results, null, when);
+    assert.equal(s.resultsPlaceholder, N30, when);
+  }
+});
+
 test('AC-36: error messages stay when an input changes, until Calculate checks every field again', () => {
   const withError = run([...enter({ ...W1, learners: '' }), CALCULATE]);
   const typedAfter = view(run([type('learners', '50')], withError));
@@ -371,6 +446,25 @@ test('AC-36: error messages stay when an input changes, until Calculate checks e
   assert.equal(recalculated.fields[0].error, null);
   assert.equal(recalculated.errorSummary, null);
   assert.deepEqual(rowValues(recalculated), shownRow(byId('W-1')));
+});
+
+test('AC-60: the error summary stays exactly as it was while inputs change, even to values that would pass, until Calculate', () => {
+  const withErrors = run([...enter({ ...W1, learners: '', licenseCost: '12,5' }), CALCULATE]);
+  const summary = view(withErrors).errorSummary;
+  assert.deepEqual(summary, {
+    heading: 'There is a problem',
+    items: [
+      { field: 'learners', text: 'Enter the number of learners' },
+      { field: 'licenseCost', text: 'License cost per learner: Use a dot for decimals, e.g. 12.5' },
+    ],
+  });
+  const fixed = run([type('learners', '5'), type('learners', '50'), type('licenseCost', '12.5')], withErrors);
+  assert.deepEqual(view(fixed).errorSummary, summary);
+  const recalculated = view(update(fixed, CALCULATE));
+  assert.equal(recalculated.errorSummary, null);
+  // 50 · 12.5 · 10 · 40 · 2: total cost (12.5 + 10 × 40) × 50 = 20,625. Annual benefit 48,000 as in W-1.
+  // Net benefit 27,375. ROI 27,375 ÷ 20,625 × 100 = 132.7272…%. Payback 20,625 ÷ 4,000 = 5.15625 months.
+  assert.deepEqual(rowValues(recalculated), ['20,625.00', '48,000.00', '27,375.00', '132.7%', '5.2 months']);
 });
 
 test('AC-37: Calculate after N-09 shows the results for the inputs as they are now', () => {
@@ -386,6 +480,44 @@ test('AC-37: Calculate shows errors for the inputs as they are now, and keeps wh
   assert.equal(s.notice, null);
   assert.deepEqual(s.fields.map((f) => f.error), [null, null, null, null, 'Hours saved per learner per month must be 160 or less']);
   assert.deepEqual(s.fields.map((f) => f.value), [' 50 ', '400', '10', '40', '200']);
+});
+
+test('AC-61: Calculate with an invalid input while N-09 shows replaces N-09 with the errors, focuses the summary and shows N-30', () => {
+  const s = screenAfter([...enter(W1), CALCULATE, type('learners', ''), CALCULATE]);
+  assert.equal(s.notice, null);
+  assert.equal(s.results, null);
+  assert.equal(s.resultsPlaceholder, N30);
+  assert.deepEqual(s.fields.map((f) => f.error), ['Enter the number of learners', null, null, null, null]);
+  assert.deepEqual(s.errorSummary.items, [{ field: 'learners', text: 'Enter the number of learners' }]);
+  assert.equal(s.focus, 'errorSummary');
+  assert.equal(s.announce, null);
+});
+
+test('AC-63: Calculate again with nothing changed shows the same results and announces "Results updated." again', () => {
+  const once = run([...enter(W1), CALCULATE]);
+  const twice = update(once, CALCULATE);
+  assert.deepEqual(view(twice).results, view(once).results);
+  assert.deepEqual(rowValues(view(twice)), shownRow(byId('W-1')));
+  assert.equal(view(once).announce, 'Results updated.');
+  assert.equal(view(twice).announce, 'Results updated.');
+});
+
+test('AC-63: with the warning, N-23 is announced again on every Calculate with nothing changed', () => {
+  let state = run([...enter(byId('W-7').typed), CALCULATE]);
+  for (let i = 0; i < 3; i++) {
+    assert.equal(view(state).announce, 'Results updated. This program costs more than it returns in Year 1.', `Calculate ${i + 1}`);
+    state = update(state, CALCULATE);
+  }
+});
+
+test('AC-63: with errors, Calculate again shows the same messages, moves focus to the summary again and announces nothing', () => {
+  const once = run([CALCULATE]);
+  const twice = update(once, CALCULATE);
+  assert.deepEqual(view(twice).fields.map((f) => f.error), M01_ALL);
+  assert.deepEqual(view(twice).errorSummary, view(once).errorSummary);
+  assert.equal(view(once).focus, 'errorSummary');
+  assert.equal(view(twice).focus, 'errorSummary');
+  assert.equal(view(twice).announce, null);
 });
 
 test('AC-40: Clear all empties every field and removes everything else, from any state', () => {
