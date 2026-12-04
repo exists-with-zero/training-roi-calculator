@@ -6,7 +6,7 @@ This file specifies what the app must do. It's written so that someone who never
 
 - **IDs.**
   - `S-n`: stories.
-  - `AC-nn`: acceptance criteria, numbered through the whole file and never reused.
+  - `AC-nn`: acceptance criteria, numbered through the whole file and never reused. AC-51 is retired: it became a testing rule (D-43), because it described the tests rather than the app.
   - `W-n`: worked examples.
   - `M-nn`: error messages.
   - `N-nn`: other screen text.
@@ -17,6 +17,7 @@ This file specifies what the app must do. It's written so that someone who never
   - **Automated:** a `node --test` test whose name starts with the AC ID.
   - **Manual:** a check with the AC ID in `tests/manual-checks.md`, for things only a person in a real browser can judge (D-22).
   - **Both:** an automated test and a manual check.
+  - **Not implemented:** the criterion belongs to a story marked Not implemented. It describes the planned behavior and has no test or check until the story is built (D-43).
 - **"Accepted (x)"** means the field shows no message, and x is the value as the app read it and as the working shows it.
 - **Other fields.** Unless an example says otherwise, every field it doesn't mention holds W-1's value: 50 · 400 · 10 · 40 · 2.
 - **Selecting Calculate** means clicking the Calculate button or pressing Enter in any field.
@@ -207,7 +208,7 @@ Total cost is (0 + 0.01 × 0.01) × 1 = exactly 0.0001, which would show as 0.00
 
 **Status:** Implemented
 
-As an L&D manager, I want to enter five figures about a training program and get its total cost, annual benefit, net benefit, ROI and payback period, so that I can show finance what it returns against what it costs.
+As an L&D Manager, I want to enter five figures about a training program and get its total cost, annual benefit, net benefit, ROI and payback period, so that I can show finance what it returns against what it costs.
 
 - **AC-01 Worked examples** (Automated). Given the inputs of any worked example W-1 to W-13, when I select Calculate, then the five results show exactly as in that example's "Shown" figures.
 - **AC-02 Results layout** (Automated). Given valid inputs, when I select Calculate, then a section headed "Year 1 results" (N-03) shows the five results, labeled as in N-04 and in that order.
@@ -231,7 +232,7 @@ As an L&D manager, I want to enter five figures about a training program and get
 
 **Status:** Implemented
 
-As an L&D manager, I want a clear message when an input is blank, in the wrong format or out of range, so that I fix it rather than take a wrong number to finance.
+As an L&D Manager, I want a clear message when an input is blank, in the wrong format or out of range, so that I fix it rather than take a wrong number to finance.
 
 Each criterion is checked in all five fields. In every one, the outcome shown is what appears after I select Calculate.
 
@@ -423,7 +424,7 @@ In the summary, M-04 is prefixed with the field label and a colon (N-22), becaus
 
 **Status:** Implemented
 
-As an L&D manager, I want a negative ROI and a payback beyond 12 months to stand out, so that I see a weak case before I take it to finance.
+As an L&D Manager, I want a negative ROI and a payback beyond 12 months to stand out, so that I see a weak case before I take it to finance.
 
 - **AC-25 Warning** (Automated). Given the exact net benefit is below 0, when results show, then "This program costs more than it returns in Year 1" (N-05) appears at the top of the results.
   - It shows for W-7, W-8 and W-12. W-12's net benefit is -0.50, even though its ROI rounds to 0.0%.
@@ -442,7 +443,7 @@ As an L&D manager, I want a negative ROI and a payback beyond 12 months to stand
 
 **Status:** Implemented
 
-As a finance approver, I want to see each formula with the numbers that were entered, plus the assumptions behind them, so that I can check the working and push back on specific steps.
+As a Finance Approver, I want to see each formula with the numbers that were entered, plus the assumptions behind them, so that I can check the working and push back on specific steps.
 
 - **AC-28 The working** (Automated). Given results show, then a section headed "How this was calculated" (N-10) shows, for each result in N-04 order, three things: the formula in words (N-24 to N-28), the same formula with the numbers in it, and the result. The operators are × ÷ − (multiplication, division and minus signs). Negative values still use a hyphen-minus (D-19). For W-1 it reads exactly:
 
@@ -507,7 +508,7 @@ As a finance approver, I want to see each formula with the numbers that were ent
 
 **Status:** Implemented
 
-As a finance approver, I want a zero cost or a zero benefit to produce a plain statement instead of a meaningless number, so that I'm never asked to check a figure like Infinity% or 0.0 months.
+As a Finance Approver, I want a zero cost or a zero benefit to produce a plain statement instead of a meaningless number, so that I'm never asked to check a figure like Infinity% or 0.0 months.
 
 - **AC-32 Total cost of 0.00** (Automated). Given all five fields pass but total cost would show as 0.00, when I select Calculate:
   - "Total cost must be more than 0. Enter a license cost or training hours." (M-11) shows under License cost per learner, and the same text shows in the error summary.
@@ -539,7 +540,7 @@ A zero hourly cost is stopped earlier by M-09 (see AC-10).
 
 **Status:** Implemented
 
-As an L&D manager trying different values, I want old results to clear as soon as I change an input, and a way to start again, so that the figures I see always match the inputs on screen.
+As an L&D Manager trying different values, I want old results to clear as soon as I change an input, and a way to start again, so that the figures I see always match the inputs on screen.
 
 - **AC-35 Changing an input clears the results** (Both).
   - Given results show, when I change any input (by typing, deleting or pasting), then the results, warning, working and assumptions disappear.
@@ -563,13 +564,18 @@ As an L&D manager trying different values, I want old results to clear as soon a
 
 **Status:** Not implemented
 
-As an L&D manager, I want to share or export a summary of the inputs, results and working, so that finance can check it without retyping my figures.
+As an L&D Manager, I want to share or export a summary of the inputs, results and working, so that finance can check it without retyping my figures.
 
-This story isn't in this version, so it has no acceptance criteria and nothing to test. Questions to settle before it's built:
+This story isn't built in this version. Its criteria describe the planned behavior and have no tests yet (D-43). Wording in quotes is proposed, and joins the message catalog when the story is built. The criteria settle the story's open questions with these assumptions, to confirm before it's built:
 
-- What format does finance want: a PDF, a spreadsheet file or a link?
-- A link would carry salary-based figures in its URL. Is that acceptable?
-- Should the summary include the working and the assumptions?
+- **A plain-text summary, copied to the clipboard.** It pastes into an email, a chat or a document. A PDF would need a print layout (D-09), and nobody has asked for a spreadsheet file.
+- **No link.** A link would carry salary-based figures in its address, where browser history and anything the link passes through can keep them.
+- **Everything finance needs to check the case:** the inputs, the results, the working and the assumptions.
+
+- **AC-52 Copy summary** (Not implemented). Given results show, when I select "Copy summary", then my clipboard holds a plain-text summary with, in this order: the five inputs with their labels, the five Year 1 results as shown, the warning and the payback note if they show, the working, and the assumptions A-1 to A-6. Numbers are in the same format as on screen (D-19), so they paste into a spreadsheet as numbers.
+- **AC-53 Copy confirmed or refused** (Not implemented). Given results show, when I select "Copy summary" and the copy works, then a short confirmation shows next to the button and a screen reader announces it. If the browser refuses the copy, then a message says so, and the summary shows in a box where I can select and copy it myself.
+- **AC-54 Only current results** (Not implemented). Given no results show, for example before the first Calculate, after Calculate finds errors, or while N-09 shows after an input change, then "Copy summary" isn't offered. I can never copy figures that don't match the inputs on screen.
+- **AC-55 Stays private** (Not implemented). Given I copy a summary, then nothing is sent over the network and nothing is stored in the browser. AC-50 still holds.
 
 ### S-8 Compare two programs (backlog, not built)
 
@@ -577,13 +583,18 @@ This story isn't in this version, so it has no acceptance criteria and nothing t
 
 **Status:** Not implemented
 
-As an L&D manager, I want to compare two programs side by side, so that I can recommend the better one.
+As an L&D Manager, I want to compare two programs side by side, so that I can recommend the better one.
 
-This story isn't in this version, so it has no acceptance criteria and nothing to test. Questions to settle before it's built:
+This story isn't built in this version. Its criteria describe the planned behavior and have no tests yet (D-43). Wording in quotes is proposed, and joins the message catalog when the story is built. The criteria settle the story's open questions with these assumptions, to confirm before it's built:
 
-- Two programs only, or more?
-- Which inputs can differ between them? Learners and hourly cost are probably shared.
-- Does finance want a recommendation, or just both sets of figures?
+- **Two programs only.** That covers the usual choice between two vendors, or between a current program and a new one. More would crowd a phone screen.
+- **Every input can differ.** Two programs can be for different groups of people, so learners and hourly cost aren't shared.
+- **No recommendation.** The app shows both sets of figures and the differences. Which program is better also depends on things it can't know, such as content quality and fit.
+
+- **AC-56 Side by side** (Not implemented). Given valid inputs for Program A and Program B, when I select Calculate, then each program's five Year 1 results show side by side, with its own working. Each program's results are exactly what S-1 shows for its inputs alone (AC-01 to AC-06).
+- **AC-57 Differences** (Not implemented). Given results show for both programs, then a third column shows B minus A for each result: total cost, annual benefit and net benefit to 2 decimal places, ROI in percentage points to 1 decimal place, and payback in months to 1 decimal place. Each difference is worked out from the exact values and rounded only for display (D-08). If either program doesn't pay back, the payback difference shows "Not comparable" instead of a number.
+- **AC-58 Errors in either program** (Not implemented). Given an invalid input in either program, when I select Calculate, then each invalid field shows its message as in S-2, each item in the error summary names its program, for example "Program B: Enter the number of learners", and no results show for either program.
+- **AC-59 Changing either program** (Not implemented). Given results show for both programs, when I change any input in either program, then the results for both clear and N-09 shows, because the differences depend on both.
 
 ## Criteria for every story
 
@@ -606,7 +617,7 @@ These criteria don't belong to any single story: every story has to meet them. T
 
 ### Delivery
 
-- **AC-46 Browsers** (Manual). The brief asks for an app that "runs in a current version of Chrome, Edge, Firefox OR Safari", so one browser is enough.
+- **AC-46 Browsers** (Manual). The brief says: "It runs in a current version of Chrome, Edge, Firefox or Safari." One browser is enough.
   - The checks in `tests/manual-checks.md` pass in a current version of Chrome and of Safari.
   - Firefox is checked too if there's time. If it isn't, the delivery notes say so.
   - Edge isn't tested separately: it uses the same engine as Chrome.
@@ -616,10 +627,9 @@ These criteria don't belong to any single story: every story has to meet them. T
   - `npm test` runs every test.
   - No `npm install`, accounts or keys are needed.
   - `package.json` has no dependencies and requires Node 22 or later.
-- **AC-48 Every file loads** (Automated). A smoke test starts the server and checks that the page and every file it uses (styles and every JavaScript module) load with status 200 and the right content type.
+- **AC-48 Every file loads** (Automated). Given the app is started with `npm start`, when a browser opens the address it prints, then the page and every file it uses (the styles and every JavaScript module) load with status 200 and the right content type.
 - **AC-49 Server safety** (Automated). The server listens only on 127.0.0.1 and serves only files in `src/`. It returns 404 for anything else, including paths that try to leave `src/`, such as `/../package.json`.
 - **AC-50 Private** (Both). The app makes no network requests beyond loading its own files, and stores nothing in the browser: no cookies, localStorage or sessionStorage.
-- **AC-51 Traceability** (Automated). Every AC ID in this file has at least one test or manual check, and no test or check names an AC ID that isn't in this file.
 
 ## Traceability
 
@@ -628,18 +638,20 @@ These criteria don't belong to any single story: every story has to meet them. T
 | L&D Manager | J-1 Get the training budget approved | S-1 Calculate the Year 1 return | AC-01 to AC-06 |
 | L&D Manager | J-1 | S-2 Clear messages for bad inputs | AC-07 to AC-24 |
 | L&D Manager | J-1 | S-6 Change inputs and start again | AC-35 to AC-40 |
-| L&D Manager | J-1 | S-7 Share or export a summary | None yet (backlog) |
-| L&D Manager | J-1 | S-8 Compare two programs | None yet (backlog) |
+| L&D Manager | J-1 | S-7 Share or export a summary (Not implemented) | AC-52 to AC-55, not tested |
+| L&D Manager | J-1 | S-8 Compare two programs (Not implemented) | AC-56 to AC-59, not tested |
 | L&D Manager | J-2 Find out early when a program won't pay off | S-3 Make a loss or a long payback stand out | AC-25 to AC-27 |
 | Finance Approver | J-3 Check how the return was worked out | S-4 See the working and the assumptions | AC-28 to AC-31 |
 | Finance Approver | J-3 | S-5 Zero cost or zero benefit gets a proper message | AC-32 to AC-34 |
-| Both | All | Every story: accessibility and delivery | AC-41 to AC-51 |
+| Both | All | Every story: accessibility and delivery | AC-41 to AC-50 |
 
-51 criteria in total:
+58 criteria in total. AC-51 is retired (D-43).
 
-- 37 automated only.
-- 8 manual only: AC-27, AC-38, AC-39, AC-41 to AC-43, AC-45, AC-46.
-- 6 both automated and manual: AC-04, AC-35, AC-40, AC-44, AC-47, AC-50.
+- 50 for the stories marked Implemented (S-1 to S-6) and for every story:
+  - 36 automated only.
+  - 8 manual only: AC-27, AC-38, AC-39, AC-41 to AC-43, AC-45, AC-46.
+  - 6 both automated and manual: AC-04, AC-35, AC-40, AC-44, AC-47, AC-50.
+- 8 for the stories marked Not implemented (S-7 and S-8): AC-52 to AC-59. They describe planned behavior and aren't tested.
 
 ## Known limitations
 

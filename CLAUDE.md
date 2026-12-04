@@ -41,27 +41,44 @@ The user is a Program Delivery Manager completing this as a take-home assignment
      - `tests/manual-checks.md` has a results column for each of Chrome, Safari and Firefox.
      - In every browser, checklist items that need a person, such as screen reader announcements, are Ahmad's.
    - **`docs/uat.md`:** user acceptance test scenarios that Ahmad runs and signs off. Claude writes the scenarios and leaves the results columns empty. Each scenario names who runs it, e.g. "Ahmad, acting as Finance Approver". Ahmad directed the build and knows the app. UAT shows that the flows work as specified, not that first-time users find them easy, and the docs must not claim more than that.
-   - **README**, covering exactly what the brief lists, in this order (phase 5 review):
+   - **README**, covering exactly what the brief lists, in this order (phase 5 review, checked against the brief in phase 6). The brief: "what the app is and who it is for; the prerequisites (for example, Node.js 20); the exact commands to install and start the app; how to run the tests, if you wrote any; which AI tool and model you used; any code you changed by hand; and any assumptions you made". It also asks for the choice of calculator and the reasons.
      - What it is and who it's for.
-     - Why Ahmad chose this calculator, in Ahmad's own words: ask for them before writing it.
-     - Prerequisites: Node 22 or later.
+     - Why Ahmad chose this calculator: Ahmad's reasons, given in the phase 6 brief check, with the grammar tidied and the meaning kept.
+     - Prerequisites: Node 22 or later, and where to get it. Reviewers use "a clean computer".
      - The exact commands to install and start it. There's nothing to install with npm (AC-47), so installing means getting a copy of the repo.
      - How to run the tests.
      - The AI tool and model: the Claude Code desktop app, with Claude Opus 5.5.
      - Code changed by hand: none. Ahmad hasn't edited any code.
-     - Assumptions.
+     - Assumptions: the calculation's (A-1 to A-6), and how open questions in the brief were settled. The brief: "make a reasonable assumption and write it down in the README".
+     - One line saying the repository root is the `ahmad-mujtaba-calculator` package the brief describes, so the layout matches even though the repo's name differs.
      - The live URL, added in phase 7.
-7. **Delivery:** `docs/delivery-notes.md` and a final review pack.
+7. **Delivery:** `docs/delivery-notes.md` and a final review pack. The brief's packaging rules (phase 6 brief check):
+   - The package is `firstname-lastname-calculator/`, with `README.md`, `src/`, `docs/app-roles.md`, `docs/jobs-to-be-done.md`, `docs/user-stories.md` and `transcripts/session-01.md`. The repository root is that package. The repo keeps its name, `training-roi-calculator`. Ahmad decided not to rename it, and the README says so in one line.
+   - The brief wants a link "open to anyone who has the link", so the repo goes public. Reviewers see its default branch, so merging into `main` comes up here, and only with Ahmad's go-ahead.
+   - `transcripts/session-01.md` is Ahmad's export of this session. Claude never writes there. The brief's rules:
+     - Send the export "as it is", "from the first message to the last".
+     - "Remove any passwords, API keys or tokens, and change nothing else."
+     - A summary "does not count as the transcript".
+     - "Send the transcript of every session."
+   - This session was condensed several times, so check that the export starts at the first message. The full log under `~/.claude/projects/` does, and the brief names that place.
+   - The email is Ahmad's. It includes the link, the live URL if there is one, the AI tools and models, and roughly how long it took.
 
 ## Constraints
 
-From the brief:
+From the brief, word for word. The brief itself isn't kept in the repo: it's KnowledgeCity's assignment text, and the repo will be public.
 
-- **Browsers.** The brief says the app "runs in a current version of Chrome, Edge, Firefox OR Safari". One browser is enough. It's tested in Chrome and Safari, and in Firefox if there's time. Edge isn't tested separately, because it uses the same engine as Chrome (AC-46). (Corrected in the phase 5 review: this line used to say "Runs in current Chrome, Edge, Firefox and Safari", taken from the summary of the brief at the start of the session.)
-- Runs locally with no paid accounts, API keys, cloud services or internet connection.
+- "It runs in a current version of Chrome, Edge, Firefox or Safari." One browser is enough. It's tested in Chrome and Safari, and in Firefox if there's time. Edge isn't tested separately, because it uses the same engine as Chrome (AC-46). (Corrected in the phase 5 review. This line used to say all four, from the summary of the brief at the start of the session.)
+- "A reviewer can start it on their own computer by following your README, with no paid accounts, API keys or cloud services. A public URL where the app is already running is welcome in addition to this, not instead of it."
+- "Any programming language, framework or library is fine."
+- "Every user story you mark as Implemented works in the running app exactly as its acceptance criteria describe."
+- "Invalid input and error cases, such as division by zero, produce a clear message, never a crash or a wrong result."
+
+Ahmad's choices at the start of the session, stricter than the brief:
+
+- No internet connection needed either.
 - Plain HTML, CSS and JavaScript ES modules. No frameworks. No npm dependencies or devDependencies.
 - Calculation and validation live in pure modules (no DOM, no globals, no side effects), unit tested with Node's built-in test runner (`node --test`).
-- Invalid input always shows a clear message. Never a crash, NaN, Infinity or a wrong result.
+- Invalid input never produces NaN or Infinity either.
 
 Added since:
 
@@ -88,7 +105,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 
 ## Decisions confirmed by the user
 
-- **D-01 Zero total cost.** If license cost and training hours are both 0, block the calculation with "Total cost must be more than 0. Enter a license cost or training hours." (M-11 in `docs/user-stories.md`). The message shows under License cost per learner, the first of the two fields that can fix it. It says how to fix the problem, because the brief's second priority is that every rejected input says what to do instead. (Wording changed after the phase 2 review. Extended by D-33 to any total cost that would show as 0.00.)
+- **D-01 Zero total cost.** If license cost and training hours are both 0, block the calculation with "Total cost must be more than 0. Enter a license cost or training hours." (M-11 in `docs/user-stories.md`). The message shows under License cost per learner, the first of the two fields that can fix it. It says how to fix the problem, because the product brief's second priority is that every rejected input says what to do instead. (Wording changed after the phase 2 review. Extended by D-33 to any total cost that would show as 0.00.)
 - **D-02 Zero benefit.** Allowed. ROI shows -100.0% and payback shows "Does not pay back".
 - **D-03 Payback over 12 months.** Show the figure with a note that it's beyond the one-year period. Finance will want to know.
 - **D-04 Assumptions.** Keep the formulas exactly as written, and list the assumptions behind them on screen. Label the results "Year 1". A completion-rate input is a later step (see the backlog).
@@ -131,7 +148,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
     - Don't parse the test runner's output. When its output goes to a pipe, Node 22 prints TAP and Node 24 prints its "spec" format. The AC coverage check reads test names from the test files instead.
     - Not Homebrew `node@22`: installing it would also upgrade 8 shared libraries used by other tools here (openssl@3, icu4c@78, libuv and others). Not `nvm` or another version manager: they change the shell profile.
 - **D-14 App roles.** `docs/app-roles.md` describes the app's users (L&D Manager and Finance Approver), not the delivery team.
-  - Each role opens with one sentence in the brief's format: "A [role] is [who and their situation]. They can [what they see and do in the app]. They must never [what the app must prevent]." The table below it is detail. (Phase 5 review.)
+  - Each role opens with one sentence in the brief's format: "A [role] is [who this person is and their situation]. They can [what they see and do in the app]. They must never [what the app must prevent]", where the last part applies. The table below it is detail. (Phase 5 review, quote corrected in the phase 6 brief check.)
   - The L&D Manager must never be shown a result that doesn't match the inputs on screen (D-10, D-17).
   - The Finance Approver must never get a different result from the same inputs than the manager did, or find a step in the working that doesn't add up on a calculator (D-17, D-19, D-26).
 - **D-15 Git.**
@@ -154,7 +171,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
     - **Integer cents** isn't exact enough. Partway through the formula there are fractions of a cent (0.75 hours × 32.99 = 24.7425), and rounding them to cents would mean rounding partway through the calculation, which D-08 rules out.
     - **Floating-point maths with a better rounding function** can't be proven right. The value is already wrong before any rounding: total cost in W-3 is exactly 108.385, but floating-point maths computes 108.38499999999999. Workarounds such as `toPrecision(15)` or adding `Number.EPSILON` fix most cases, but not every case, and they fail on large amounts.
     - **Plain integer Numbers instead of BigInt** run out of exact range. Rounding ROI at the maximum limits needs numbers of about 2 × 10^18, well above JavaScript's 9 × 10^15 safe-integer limit. BigInt has no limit and works in all four current browsers and in Node 22.
-- **D-18 US English** in the UI and docs ("license", "program"), because the company is US-based. The brief used British spelling.
+- **D-18 US English** in the UI and docs ("license", "program"), because the company is US-based. The summary of the brief at the start of the session used British spelling. The brief itself uses US spelling.
 - **D-19 Same format everywhere.** Numbers look the same whatever the browser or its language setting: comma for thousands, dot for decimals, and a plain hyphen-minus for negative numbers, so figures paste into a spreadsheet as numbers.
 - **D-20 Payback note uses the exact value.**
   - The over-12-months note appears only when there is a payback figure (annual benefit above 0) and its exact value is over 12 months, even if the figure displays as "12.0".
@@ -167,7 +184,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   - `app.js` only reads the inputs, calls that function, writes the text it returns into the page, moves focus, and scrolls new results into view on a narrow screen (D-39).
   - The split, settled in `docs/architecture.md` in phase 3: `text.js` (all wording), `validate.js`, `exact.js`, `format.js`, `view.js` (state changes and the screen model) and `app.js`.
 - **D-24 Clear all.** A Clear all button empties all five fields and removes everything else the form shows (S-6). The user asked for it in phase 2.
-- **Stories and jobs.** The user set the three jobs (J-1 to J-3) and the eight stories (S-1 to S-8) in phase 2. S-7 (share or export) and S-8 (compare programs) stay as stories with no acceptance criteria and aren't built.
+- **Stories and jobs.** The user set the three jobs (J-1 to J-3) and the eight stories (S-1 to S-8) in phase 2. S-7 (share or export) and S-8 (compare programs) aren't built. Their acceptance criteria, AC-52 to AC-59, describe the planned behavior and have no tests (D-44).
   - Every story has a status line, as the brief asks: "**Status:** Implemented" for S-1 to S-6, "**Status:** Not implemented" for S-7 and S-8. (Phase 5 review.)
 - **Worked examples.** W-1 and W-2, which the user checked by hand, must be in the tests. The full set, W-1 to W-14, is in `docs/user-stories.md`. W-14 is the one blocked example: it shows M-11, not results.
 
@@ -175,7 +192,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 - **D-26 Working shows exact amounts (S-4).** Where rounding to 2 decimal places would hide digits, the working shows the exact amount, e.g. "108.385 (shown as 108.39)", and later steps use it, so every step can be checked on a calculator. (Was P-09.) The user's view: a Finance Approver who checks 593.82 − 108.39 and gets a different answer stops trusting the tool.
 - **D-27 Clear all details (S-6).** No confirmation step. Enter never triggers it. Focus moves to the first field. (Was P-10.)
 - **D-28 Errors and the error summary (S-2, S-6).** Error messages stay until the next Calculate. In the error summary, "Use a dot for decimals, e.g. 12.5" is prefixed with the field label, because that message doesn't name the field. (Was P-11.)
-- **D-29 Criteria for every story.** Accessibility and delivery criteria (AC-41 to AC-51) apply to every story, rather than belonging to new stories that the user didn't list. (Was P-12.)
+- **D-29 Criteria for every story.** Accessibility and delivery criteria (AC-41 to AC-50) apply to every story, rather than belonging to new stories that the user didn't list. (Was P-12.)
 - **D-30 Page wording.** The page title and main heading are "Training ROI Calculator" (N-14), followed by a one-line introduction (N-15). With JavaScript off, the page shows N-16. Before the first Calculate, and whenever neither the results nor N-09 show, the results area shows N-30 ("Your Year 1 results will appear here."). If the page is opened without its server, for example straight from the file system, N-29 says how to start it, and `app.js` hides it once it runs. (Phase 3 review. N-29 and N-30 added in the phase 5 plan review: a reviewer double-clicking `index.html` mustn't get a blank page, and half an empty laptop screen looked unfinished.)
 - **D-31 Screen-reader announcements (AC-44).** "Results updated." alone isn't enough when there's a warning, so the warning is announced too. (Phase 3 review.)
   - Results appear: "Results updated." (N-17).
@@ -209,6 +226,17 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   - Only when the window is at least 39rem (624px) tall. The form is 37.2rem tall when results show, and on a shorter window a sticky form would cut off its own buttons, so there it scrolls with the page.
   - Never in the one-column layout, where it would cover the results.
   - Errors never show alongside results, so the taller form with errors never needs to stick.
+- **D-43 Every criterion is covered (was AC-51).** (Phase 6 brief check.)
+  - Every AC of a story marked Implemented has what its Check type asks for. Automated needs a test whose name starts with its ID, Manual a check with its ID in `tests/manual-checks.md`, and Both needs one of each.
+  - ACs of stories marked Not implemented need neither. No test or check may name one, because it would claim to test something that isn't built.
+  - No test or check may name an AC ID that isn't in `docs/user-stories.md`, or a D- ID that isn't in this file.
+  - Every test name starts with an AC ID, a D- ID or "Catalog:" (D-38).
+  - `tests/ac-coverage.test.js` enforces it.
+  - Why it moved: the brief defines acceptance criteria as statements of how the app behaves, and this is a rule about the docs and tests. AC-51 is retired, and the ID isn't reused.
+- **D-44 S-7 and S-8 have acceptance criteria.** The brief says each story "has acceptance criteria and a status". (Phase 6 brief check.)
+  - S-7 is AC-52 to AC-55, and S-8 is AC-56 to AC-59. Both stories are marked Not implemented, and their criteria describe the planned behavior.
+  - Their open questions are settled with assumptions stated in `docs/user-stories.md`, for Ahmad to review. Proposed wording joins the catalog only when a story is built.
+  - Not tested (D-43).
 
 There are no open proposals.
 
@@ -238,9 +266,10 @@ tests/fixtures/catalog.js         Reads wording and working from docs/user-stori
 tests/source-rules.test.js        Static checks on src/: BigInt only in exact.js; no innerHTML, Intl, network or storage
 tests/integration.test.js         Raw text to screen model through the real modules (phase 6)
 tests/smoke.test.js               Starts the server and checks every file loads (phase 6)
-tests/ac-coverage.test.js         Every AC has a test or a manual check (phase 6)
+tests/ac-coverage.test.js         Every criterion of an Implemented story has a test or a manual check (D-43, phase 6)
 tests/acceptance/*.test.js        Acceptance tests written by the independent QA subagent (phase 6)
 tests/manual-checks.md            Checks that need a real browser, by AC ID (D-22)
+.claude/agents/qa-tester.md       The independent QA subagent: reads docs/ and CLAUDE.md only (phase 6)
 docs/product-brief.md             One page: problem, success measures, priorities, non-goals
 docs/app-roles.md
 docs/jobs-to-be-done.md
@@ -255,7 +284,7 @@ The split of `src/` and the test files was settled in `docs/architecture.md`, ap
 
 ## Testing rules
 
-- Every acceptance criterion in `docs/user-stories.md` has at least one test whose name starts with its ID, for example `test('AC-10: rejects "12,5" with the decimal-dot message', ...)`. An automated AC coverage check enforces this, and also fails if a test names an AC ID that doesn't exist.
+- Every acceptance criterion of a story marked Implemented has at least one test whose name starts with its ID, for example `test('AC-10: rejects "12,5" with the decimal-dot message', ...)`, or a manual check, as its Check type says. An automated coverage check enforces this, and also fails if a test names an AC ID that doesn't exist (D-43).
 - A test that checks a decision rather than a criterion starts with its D- ID, and a wording check starts with "Catalog:" (D-38). Every test name starts with one of the three.
 - The one exception (D-22): a criterion that can only be checked in a real browser gets a check with the same ID in `tests/manual-checks.md`.
 - Write the tests for a criterion before the code that makes them pass.
@@ -266,11 +295,12 @@ The split of `src/` and the test files was settled in `docs/architecture.md`, ap
   - Generates at least 10,000 valid input sets from a fixed seed, so every run is the same and any failure can be reproduced. A failure prints the seed and the inputs.
   - Covers the full input limits, weighted toward edge cases: 0, the maximums, whole numbers, cents, and results that land exactly on a half cent or half a tenth.
   - Checks every displayed result, the payback note and "Does not pay back" against a reference calculation written separately in the test file.
-  - The reference must not share code with the app. It uses exact fractions rather than fixed-point integers, follows the formulas literally as written in the brief (including the "÷ 12" and "× 100" steps), and uses its own rounding routine.
+  - The reference must not share code with the app. It uses exact fractions rather than fixed-point integers, follows the formulas literally as written in the Formulas table above (including the "÷ 12" and "× 100" steps), and uses its own rounding routine.
   - The reference is first checked against the hand-verified worked examples, so a mistake shared by both implementations would show up there.
 - **Independent QA tests** (`tests/acceptance/`):
   - The QA subagent works only from `docs/` and this file, and never reads `src/`.
   - If one of its tests fails, fix the code. If the spec itself is wrong, change it only with the user's agreement. Never edit a QA test to make it pass.
+  - The subagent is defined in `.claude/agents/qa-tester.md`. Its tools can read and write files but not run commands, so every file it reads shows in its own log.
 
 ## Notes for the delivery write-up
 

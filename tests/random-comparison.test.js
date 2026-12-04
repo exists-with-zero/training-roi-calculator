@@ -3,8 +3,8 @@
 // The reference below shares no code with the app:
 // - It uses exact fractions (a numerator over a denominator), not the app's
 //   fixed-point integers.
-// - It follows the formulas literally as written in the brief, including the
-//   "÷ 12" and "× 100" steps.
+// - It follows the formulas literally as written in CLAUDE.md's Formulas
+//   table, including the "÷ 12" and "× 100" steps.
 // - It has its own rounding and its own thousands separators.
 // It's checked against the hand-verified worked examples first, so a mistake
 // shared by the app and the reference would show up there.
@@ -59,7 +59,7 @@ class Fraction {
 const TWELVE = new Fraction(12n);
 const HUNDRED = new Fraction(100n);
 
-// The formulas exactly as the brief writes them.
+// The formulas exactly as CLAUDE.md's Formulas table writes them.
 function referenceResults(values) {
   const learners = Fraction.of(values.learners);
   const license = Fraction.of(values.licenseCost);

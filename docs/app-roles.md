@@ -2,7 +2,7 @@
 
 The app has two kinds of user. Both use the same single screen, and there are no accounts, logins or permissions. The roles differ in what each person is trying to do, not in what they can access.
 
-Each role starts with one sentence in the brief's format: "A [role] is [who and their situation]. They can [what they see and do in the app]. They must never [what the app must prevent]." The table under it gives the detail.
+Each role starts with one sentence in the brief's format: "A [role] is [who this person is and their situation]. They can [what they see and do in the app]. They must never [what the app must prevent]", where the last part applies. It applies to both roles here. The table under each sentence gives the detail.
 
 | Role | Jobs (`jobs-to-be-done.md`) | Stories (`user-stories.md`) |
 |---|---|---|
