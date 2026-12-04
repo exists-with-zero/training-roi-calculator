@@ -72,7 +72,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 
 ## Decisions confirmed by the user
 
-- **D-01 Zero total cost.** If license cost and training hours are both 0, block the calculation with "Total cost must be more than 0 to calculate ROI."
+- **D-01 Zero total cost.** If license cost and training hours are both 0, block the calculation with "Total cost must be more than 0 to calculate ROI" (M-11 in `docs/user-stories.md`).
 - **D-02 Zero benefit.** Allowed. ROI shows -100.0% and payback shows "Does not pay back".
 - **D-03 Payback over 12 months.** Show the figure with a note that it's beyond the one-year period. Finance will want to know.
 - **D-04 Assumptions.** Keep the formulas exactly as written, and list the assumptions behind them on screen. Label the results "Year 1". A completion-rate input is a later step (see the backlog).
@@ -127,9 +127,21 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   - Everything the screen shows comes from a pure function that can be tested in Node without a browser: result text, notes, error messages, the error summary, the working, the assumptions, and which sections are visible.
   - `app.js` only reads the inputs, calls that function, writes the text it returns into the page, and moves focus.
   - `docs/architecture.md` settles the exact file split.
-- **Worked examples.** W-1 and W-2, which the user checked by hand, must be in the tests. The full set is in `docs/user-stories.md`.
+- **D-24 Clear all.** A Clear all button empties all five fields and removes everything else the form shows (S-6). The user asked for it in phase 2.
+- **Stories and jobs.** The user set the three jobs (J-1 to J-3) and the eight stories (S-1 to S-8) in phase 2. S-7 (share or export) and S-8 (compare programs) stay as stories with no acceptance criteria and aren't built.
+- **Worked examples.** W-1 and W-2, which the user checked by hand, must be in the tests. The full set, W-1 to W-12, is in `docs/user-stories.md`.
 
-There are no open proposals.
+## Proposed by Claude, waiting for the user's review (phase 2)
+
+These go beyond the user's outline of the stories. Move each to the confirmed list once the user agrees.
+
+- **P-08 What "stand out" means (S-3).** When the exact net benefit is below 0, a warning shows at the top of the results ("This program costs more than it returns in Year 1"). Negative figures look different from ordinary ones, without relying on color alone.
+- **P-09 Working shows exact amounts (S-4).** Where rounding to 2 decimal places would hide digits, the working shows the exact amount, e.g. "108.385 (shown as 108.39)", and later steps use it. That way every step can be checked on a calculator, rather than a note explaining that steps may not add up.
+- **P-10 Clear all details (S-6).** No confirmation step. Enter never triggers it. Focus moves to the first field.
+- **P-11 Errors and the error summary (S-2, S-6).**
+  - Error messages stay until the next Calculate.
+  - In the error summary, "Use a dot for decimals, e.g. 12.5" is prefixed with the field label, because that message doesn't name the field.
+- **P-12 Criteria for every story.** Accessibility and delivery criteria (AC-41 to AC-51) apply to every story, rather than belonging to new stories that the user didn't list.
 
 ## Folder layout
 
@@ -206,7 +218,7 @@ These are why D-17 exists. Use them in `docs/delivery-notes.md` (phase 7) and th
 ## Backlog (agreed to be out of scope for now)
 
 - Completion-rate input, and ramp-up time before benefits start
-- Sharing, export or a print layout
-- Comparing programs side by side
+- Sharing, export or a print layout (story S-7)
+- Comparing programs side by side (story S-8)
 - Choosing a currency
 - Saving inputs between visits
