@@ -111,7 +111,7 @@ export function fill(template, values) {
 export function message(id, fieldKey, maximum) {
   const template = MESSAGES[id];
   if (!template) throw new Error(`Unknown message: ${id}`);
-  if (!(fieldKey in LABELS)) throw new Error(`Unknown field: ${fieldKey}`);
+  if (!Object.hasOwn(LABELS, fieldKey)) throw new Error(`Unknown field: ${fieldKey}`); // not inherited names such as "toString"
   const values = { Label: LABELS[fieldKey], name: NAMES[fieldKey] };
   if (maximum !== undefined) values.maximum = maximum;
   return fill(template, values);

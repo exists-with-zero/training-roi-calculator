@@ -119,7 +119,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   | Average employee cost per hour | More than 0 | 1,000 | Up to 2 decimal places |
   | Hours saved per learner per month | 0 | 160 | Up to 2 decimal places |
 
-- **D-06 Number formats.** Accept commas only as proper thousands separators ("1,500", "12,345.67"). Reject "12,5" with "Use a dot for decimals, e.g. 12.5". In Number of learners, use the whole-number message instead (phase 2 review): "use a dot" would only lead to that message next. Reject scientific notation ("1e3"), currency symbols ("£400") and negative numbers, each with a clear message.
+- **D-06 Number formats.** Accept commas only as proper thousands separators ("1,500", "12,345.67"). A first group with a leading zero, as in "0,750" or "00,450", isn't one, so it gets "Use a dot for decimals" (AC-14, final code review). Reject "12,5" with "Use a dot for decimals, e.g. 12.5". In Number of learners, use the whole-number message instead (phase 2 review): "use a dot" would only lead to that message next. Reject scientific notation ("1e3"), currency symbols ("£400") and negative numbers, each with a clear message.
 - **D-07 No currency.** Show plain amounts with thousands separators and no currency symbol anywhere. Field labels carry the unit ("per learner", "per hour"). The company is US-based and sells globally.
 - **D-08 Display.** Amounts to 2 decimal places, ROI and payback to 1. Negative numbers with a minus sign, never brackets. Round only for display, never partway through a calculation.
 - **D-09 Finance check.** A "How this was calculated" section shows each formula with the numbers the user entered. No print layout. Sharing and export are a later story, left out on purpose.
@@ -128,7 +128,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
 - **D-12 Running locally.**
   - `package.json` has no dependencies and sets `"type": "module"`. `npm test` runs `node --test`.
   - `npm start` runs `scripts/serve.js`, a static server built only on Node's built-in modules, which listens on 127.0.0.1 and serves only `src/`.
-  - It starts at port 8080, or at `PORT` if that's set. If the port is busy, it tries the next one up, for up to 20 ports, and prints the address it's serving at. It stops with a message only if all 20 are busy. The user asked for this in the phase 3 review: a reviewer's first `npm start` shouldn't fail because something else is using 8080.
+  - It starts at port 8080, or at `PORT` if that's set. If the port is busy, it tries the next one up, for up to 20 ports, and prints the address it's serving at. It stops with a message and exit code 1 if all 20 are busy, if `PORT` isn't a usable port number, or if the port can't be opened for another reason (`docs/architecture.md`). The user asked for this in the phase 3 review: a reviewer's first `npm start` shouldn't fail because something else is using 8080.
 - **D-13 Node 22 or later.**
   - Node 20 reached end-of-life on 30 April 2026, so the user chose to require 22 or later rather than support it. Don't install Node 20.
   - `package.json` sets `"engines": { "node": ">=22" }`, and the README states the requirement.
@@ -354,6 +354,7 @@ The user's view, from the phase 4 review: this is the best proof that the tests 
 
   - Before writing `docs/delivery-notes.md`, repeat this check on the final code, so the numbers match what's delivered.
   - **Repeated on the final code (2026-12-05),** the same way, with the whole working tree copied. None: 0 of 671 failed and 0 mismatches. A: 32 of 671 failed, with 1,603 mismatches in the 20,000-case random comparison (and 136 in QA's own 10,000-case test). B: 9 of 671 failed, with 2,995 mismatches (1,653 in QA's). The numbers differ from phase 4 because the suite and the random inputs have grown since. `docs/delivery-notes.md` uses these.
+  - **Repeated again after the final code review (2026-12-05):** the same 32 and 9 failures, now of 676 tests, and the same mismatch counts.
 - **Node versions.** The 145 tests passed on Node 22.23.5 and Node 24.2.0. The user also ran them on Node 22 from the terminal.
 
 ### Phase 6 evidence (2026-12-04)
@@ -381,7 +382,7 @@ The user's view, from the phase 4 review: this is the best proof that the tests 
   - AC-47's fresh clone ran 559 tests, before the QA rerun's 110 were pushed, with Wi-Fi left on.
   - UAT-1 to UAT-7 passed, all run in Chrome, and Ahmad signed off both roles. UAT-6 used a Chrome Incognito window instead of a second browser.
   - Bugs found: one, the DevTools console errors from the CSP, already fixed in phase 5 (D-41). None in this round.
-- **Full suite:** 546 tests passed on Node 22.23.5 and Node 24.2.0 at the end of phase 6, 559 after AC-60 to AC-65 were added, 669 with the QA rerun, and 671 after the wording fixes.
+- **Full suite:** 546 tests passed on Node 22.23.5 and Node 24.2.0 at the end of phase 6, 559 after AC-60 to AC-65 were added, 669 with the QA rerun, 671 after the wording fixes, and 676 after the final code review.
 
 ## Backlog (agreed to be out of scope for now)
 

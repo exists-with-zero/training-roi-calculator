@@ -36,10 +36,16 @@ Installing means getting a copy of this repository. There is nothing for npm to 
 
    or on GitHub with Code > Download ZIP, then unzip it.
 
-2. Go into the folder:
+2. Go into the folder. After `git clone` it's called `training-roi-calculator`:
 
    ```bash
    cd training-roi-calculator
+   ```
+
+   From the ZIP it's called `training-roi-calculator-main`, in the folder you unzipped it in:
+
+   ```bash
+   cd training-roi-calculator-main
    ```
 
 3. Start the app:
@@ -55,6 +61,8 @@ If port 8080 is busy, the app tries the next port up, for up to 20 ports, and pr
 ```bash
 PORT=3000 npm start
 ```
+
+On Windows, use `$env:PORT=3000; npm start` in PowerShell, or `set "PORT=3000" && npm start` in Command Prompt.
 
 Stop it with Ctrl+C. Use `npm start` rather than opening `src/index.html` directly: most browsers won't run the app's JavaScript from a file, and the page says so.
 

@@ -32,11 +32,12 @@ function plainNumber(text) {
 }
 
 // True when every comma is a thousands separator, as in "1,500" or "12,345.67".
+// The first group can't start with 0: "0,750" is a decimal comma, not 750 (AC-14).
 function commasAreThousandsSeparators(text) {
   const dot = text.indexOf('.');
   const wholePart = dot === -1 ? text : text.slice(0, dot);
   const afterDot = dot === -1 ? '' : text.slice(dot);
-  return !afterDot.includes(',') && /^\d{1,3}(,\d{3})+$/.test(wholePart);
+  return !afterDot.includes(',') && /^[1-9]\d{0,2}(,\d{3})+$/.test(wholePart);
 }
 
 // Checks one field. The first message in the catalog that applies wins,

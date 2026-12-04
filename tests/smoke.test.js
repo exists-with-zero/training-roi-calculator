@@ -7,14 +7,15 @@
 // - A busy port moves it to the next one, for up to 20 ports (D-12).
 // - `npm start` prints the address, and package.json needs nothing installed (AC-47).
 //
-// Ports: this file uses 18700 to 18819. tests/acceptance/ uses 18600 to 18659.
+// Ports: this file uses 18700 to 18849. tests/acceptance/ uses 18600 to 18659.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { createServer, connect } from 'node:net';
-import { networkInterfaces } from 'node:os';
+import { networkInterfaces, tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmdirSync, symlinkSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer, CONTENT_SECURITY_POLICY } from '../scripts/serve.js';
 
@@ -234,6 +235,34 @@ test('D-12: when all 20 ports are busy, npm start names them, says how to choose
     assert.equal(run.output().out, '');
   } finally {
     for (const blocker of blockers) blocker?.close();
+  }
+});
+
+test('D-12: started through a path that goes through a symlink, the server still starts and prints its address', async () => {
+  // A folder link to the project, outside it. On Windows a junction needs no
+  // special rights; elsewhere the type is ignored.
+  const dir = mkdtempSync(join(tmpdir(), 'roi-link-'));
+  const link = join(dir, 'project');
+  symlinkSync(ROOT, link, 'junction');
+  const child = spawn(process.execPath, [join(link, 'scripts', 'serve.js')], { cwd: dir, env: { ...process.env, PORT: '18830' } });
+  let out = '';
+  child.stdout.on('data', (d) => { out += d; });
+  let exitCode = null;
+  const exited = new Promise((resolve) => child.on('exit', (code) => { exitCode = code; resolve(); }));
+  try {
+    const deadline = Date.now() + 10000;
+    let match;
+    while (!(match = /Training ROI Calculator: http:\/\/127\.0\.0\.1:(\d+)\n/.exec(out)) && exitCode === null && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    assert.ok(match, `no address printed; exit code ${exitCode}, output ${JSON.stringify(out)}`);
+    assert.equal((await get('/', 'GET', Number(match[1]))).status, 200);
+  } finally {
+    if (exitCode === null) child.kill();
+    await exited;
+    // Remove the link itself, never what it points to, then the empty folder.
+    unlinkSync(link);
+    rmdirSync(dir);
   }
 });
 

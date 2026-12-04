@@ -162,3 +162,9 @@ test('D-36: index.html has no other text, and no attribute that holds wording', 
     assert.doesNotMatch(html, new RegExp(`\\s${attribute}=`), `index.html has a ${attribute} attribute`);
   }
 });
+
+test('Catalog: message() rejects a field name that every object inherits, such as "toString", like any unknown field', () => {
+  for (const field of ['toString', 'constructor', '__proto__', 'nope']) {
+    assert.throws(() => message('M-01', field), { message: `Unknown field: ${field}` }, field);
+  }
+});

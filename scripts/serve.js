@@ -12,9 +12,10 @@
 //   minus frame-ancestors, for hosts that can't send headers (D-40).
 
 import { createServer } from 'node:http';
+import { realpathSync } from 'node:fs';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const SRC = resolve(fileURLToPath(new URL('../src/', import.meta.url)));
 const HOST = '127.0.0.1';
@@ -132,8 +133,20 @@ function portFromEnvironment() {
   return port;
 }
 
+// True when this file is the one Node was asked to run, rather than imported
+// by a test. Both paths go through realpath: Node resolves links in
+// import.meta.url but not in process.argv[1], so a path through a symlink
+// would otherwise never match, and the server would exit without a word.
+function runDirectly() {
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false; // no script path, such as node -e
+  }
+}
+
 // Run directly (`npm start`), not imported by a test.
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (runDirectly()) {
   try {
     const { url } = await startServer(portFromEnvironment());
     console.log(`Training ROI Calculator: ${url}`);

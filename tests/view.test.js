@@ -250,6 +250,13 @@ test('AC-65: a space of any kind inside a number is rejected, as for "1 500": M-
   }
 });
 
+test('AC-14: "0,750" in Training hours per learner stops the calculation with "Use a dot for decimals", rather than being read as 750', () => {
+  const s = calculateWith({ ...W1, trainingHours: '0,750' });
+  assert.equal(s.fields[2].error, 'Use a dot for decimals, e.g. 12.5');
+  assert.deepEqual(s.errorSummary.items.map((i) => i.text), ['Training hours per learner: Use a dot for decimals, e.g. 12.5']);
+  assert.equal(s.results, null);
+});
+
 // ---------- S-3 Stand out ----------
 
 test('AC-25: the warning shows at the top of the results for W-7, W-8 and W-12, and for no other example', () => {
@@ -615,6 +622,12 @@ test('D-23: focus and announcements happen once, then clear on the next event', 
   assert.equal(next.focus, null);
   assert.equal(next.announce, null);
   assert.equal(calculateWith(W1).focus, null);
+});
+
+test('D-23: update rejects a field name that every object inherits, such as "toString", like any unknown field', () => {
+  for (const field of ['toString', 'constructor', '__proto__', 'hasOwnProperty', 'nope']) {
+    assert.throws(() => update(initialState(), { type: 'input', field, text: '5' }), { name: 'TypeError', message: `Unknown field: ${field}` }, field);
+  }
 });
 
 test('D-23: update returns a new state and never changes the one it was given', () => {

@@ -128,6 +128,15 @@ test('AC-14: any other comma that is not a thousands separator gets the same mes
   }
 });
 
+test('AC-14: a first group with a leading zero, as in "0,750" or "00,450", isn\'t a thousands separator either', () => {
+  for (const typed of ['0,750', '00,450', '012,345', '0,000']) {
+    checkRows([
+      [L, typed, 'Number of learners must be a whole number, e.g. 50'],
+      ...FIELDS_2_TO_5.map((key) => [key, typed, 'Use a dot for decimals, e.g. 12.5']),
+    ]);
+  }
+});
+
 test('AC-14: "Use a dot for decimals" only when the text would be a number without its commas (D-35)', () => {
   // "1.2,3.4" without its comma is "1.23.4", which isn't a number.
   checkRows([

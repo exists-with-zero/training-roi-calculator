@@ -27,7 +27,7 @@ Time spent: about 5 hours in the Claude Code session, plus planning time beforeh
 
 ## Testing evidence
 
-All 671 automated tests pass on Node 22.23.5 and Node 24.2.0. A GitHub Actions workflow runs them on Node 22 and 24 on every push.
+All 676 automated tests pass on Node 22.23.5 and Node 24.2.0. A GitHub Actions workflow runs them on Node 22 and 24 on every push.
 
 **Why exact maths.** I asked for evidence rather than an assertion. A throwaway script compared ordinary JavaScript floating-point maths with exact maths over 300,000 random inputs of each kind:
 
@@ -48,9 +48,9 @@ The clearest case is W-3: total cost is exactly 108.385, which should show as 10
 
 | Planted bug | Tests that failed | Random comparison (20,000 cases) |
 |---|---|---|
-| None (the delivered code) | 0 of 671 | 0 mismatches |
-| A: negative values rounded the wrong way (halves toward zero, and some small negatives to -1) | 32 of 671 | 1,603 mismatches |
-| B: the payback note shown for a program with no benefit at all (W-8) | 9 of 671 | 2,995 mismatches |
+| None (the delivered code) | 0 of 676 | 0 mismatches |
+| A: negative values rounded the wrong way (halves toward zero, and some small negatives to -1) | 32 of 676 | 1,603 mismatches |
+| B: the payback note shown for a program with no benefit at all (W-8) | 9 of 676 | 2,995 mismatches |
 
 In phase 6, ten more bugs were planted for the six criteria added after QA (AC-60 to AC-65) and for the server. Every one was caught. Five of them failed only the new tests, which shows the new criteria were worth adding. Earlier, in phase 4, the unit tests were run against stub modules before the code was written, and all failed apart from three that check only the reference calculation.
 
@@ -81,6 +81,25 @@ In phase 6, ten more bugs were planted for the six criteria added after QA (AC-6
 
 **Bugs found in manual testing:** one, the console errors caused by the security policy when DevTools is open. It was fixed in phase 5 (D-41). None were found in the final round.
 
+## Final code review
+
+At the end, Claude Code's `/code-review` went over everything that ships: `src/`, the server, `package.json`, the workflows and the README. It reported 10 issues, 4 of them important.
+
+Fixed, with the tests written first where there was code to test:
+- **"0,750" was read as 750.** A first group with a leading zero, as in "0,750" or "00,450", passed as a thousands separator, so 0.75 training hours became 750 with no message. It now gets "Use a dot for decimals" (AC-14).
+- **The server could exit without a word.** Started directly through a path that goes through a symlink, `scripts/serve.js` didn't recognize that it was being run, and quit silently. `npm start` wasn't affected. It now compares real paths.
+- **Inherited names were accepted as field names.** `update()` and `message()` accepted names such as "toString" that every JavaScript object has. The page never sends them. Both now accept only their own keys.
+- **README:** the Download ZIP route now uses the right folder name, `training-roi-calculator-main`, and a new line shows how to set `PORT` on Windows.
+- **`CLAUDE.md`:** D-12 now lists every case in which the server stops.
+
+Left as they are:
+- **Decimal-comma iPhones:** listed under Known limitations below. Not tested on a device.
+- **The start hint can flash on the live site** while the scripts load. A CSS-only fix would need a delayed animation, which the design rules out (D-40), so it stays.
+- **Two README lines beyond the brief's list,** about GitHub Actions and these notes: kept, by my choice.
+- **`transcripts/.gitkeep`:** Claude created this empty file in phase 1, against the rule that Claude never writes in `transcripts/`. It's harmless and stays.
+
+The planted-bug check above was repeated after these fixes. The same tests failed, and the mismatch counts didn't change.
+
 ## What I did not test
 
 - **Safari and Firefox.** Edge wasn't tested separately, because it uses the same engine as Chrome. The brief asks for one browser.
@@ -95,6 +114,7 @@ In phase 6, ten more bugs were planted for the six criteria added after QA (AC-6
 - **The formulas are optimistic.** They assume every learner finishes, savings start on day one, and every saved hour is worth the full hourly cost. The app states these assumptions but doesn't model them.
 - **Year 1 only,** one program at a time, no currency, and nothing is saved, shared or exported.
 - **"1,500" always means one thousand five hundred.** Someone who uses a decimal comma and means 1.5 gets 1,500 without a message, though the working shows the value as read. Indian-style grouping ("12,34,567") gets a message that doesn't describe the problem well.
+- **Decimal-comma iPhones.** On an iPhone set to a region that writes decimals with a comma, such as Germany, the decimal keypad may show a comma instead of a dot. The app expects a dot (D-06), because the company is US-based (D-07), so that user may have no dot key to type. This wasn't tested on a device.
 - **A tiny loss can show as zero.** W-12's ROI is -0.001% and shows as 0.0%. The warning, the -0.50 net benefit and the payback note still show the loss.
 - **On GitHub Pages, the security policy is weaker.** The local server sends the full policy as a header. Pages can't send custom headers, so there the policy comes from the page's own meta tag. A meta tag can't include the rule that stops other sites from showing the page in a frame.
 

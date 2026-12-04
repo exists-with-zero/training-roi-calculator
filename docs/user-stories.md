@@ -308,6 +308,10 @@ For the other three fields the minimum is 0, so anything lower is negative (see 
 | Training hours per learner | 12,5 | Use a dot for decimals, e.g. 12.5 |
 | Average employee cost per hour | 12,5 | Use a dot for decimals, e.g. 12.5 |
 | Hours saved per learner per month | 12,5 | Use a dot for decimals, e.g. 12.5 |
+| Training hours per learner | 0,750 | Use a dot for decimals, e.g. 12.5 |
+| License cost per learner | 00,450 | Use a dot for decimals, e.g. 12.5 |
+
+A first group with a leading zero, as in "0,750" or "00,450", isn't a thousands separator, so these aren't read as 750 or 450.
 
 Any other comma that isn't a thousands separator gets the same message: "0,5" · ",5" · "1,50" · "1,5000" · "1.500,00" · "12,34,567". That applies in fields 2–5, and only when the text would be a number if its commas were taken out (D-35). Text that wouldn't, such as "abc,def" or "1.2,3.4", isn't a number written with a decimal comma, so it gets the not-a-number message instead (AC-20). In Number of learners, these show "Number of learners must be a whole number, e.g. 50" instead. Learners can't have decimals, so "use a dot" would only lead to the whole-number message next.
 
@@ -689,4 +693,5 @@ These criteria don't belong to any single story: every story has to meet them. T
 
 - **"1,500" always means one thousand five hundred** (D-06). Someone used to a decimal comma who means 1.5 gets 1,500 without a message, in the fields where 1,500 is allowed (learners and license cost). The working shows the value as the app read it (1,500.00), which makes the mistake visible.
 - **Indian-style grouping**, such as "12,34,567", gets M-04 ("Use a dot for decimals") in fields 2–5, which doesn't describe the problem well. In Number of learners it gets M-06. Other number formats are in the backlog.
+- **Decimal-comma iPhones.** On an iPhone set to a region that writes decimals with a comma, such as Germany, the decimal keypad may show a comma instead of a dot. The app expects a dot (D-06), because the company is US-based (D-07), so that user may have no dot key to type. This wasn't tested on a device.
 - **A tiny negative result can show as zero.** W-12's ROI is -0.001% and shows as 0.0%. The warning (N-05), the negative net benefit (-0.50) and the payback note still show that the program doesn't quite pay back.

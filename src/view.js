@@ -33,7 +33,8 @@ export function update(state, event) {
 
   switch (event?.type) {
     case 'input': {
-      if (!(event.field in state.texts)) throw new TypeError(`Unknown field: ${event.field}`);
+      // Own keys only: `in` would also accept names every object inherits, such as "toString".
+      if (!Object.hasOwn(state.texts, event.field)) throw new TypeError(`Unknown field: ${event.field}`);
       next.texts = { ...state.texts, [event.field]: event.text };
       // Any change after results clears them, even changing a value back (AC-35).
       // Error messages stay until the next Calculate (AC-36).
