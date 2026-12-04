@@ -6,7 +6,7 @@ A Training ROI Calculator for L&D managers and the finance approvers who check t
 
 KnowledgeCity's customers are L&D managers, and the hard part of their job is usually getting finance to approve the spend, not choosing a program. So the calculator puts the case in finance's terms and makes it checkable.
 
-It's plain HTML, CSS and JavaScript with no dependencies. It runs on Node 22 or later with `npm start`, needs no internet connection, and sends nothing anywhere. Stories S-1 to S-6 are implemented. S-7 (share or export) and S-8 (compare programs) have acceptance criteria but aren't built.
+It's plain HTML, CSS and JavaScript with no dependencies. It runs on Node 22 or later with `npm start`, needs no internet connection, and sends nothing anywhere. It's also live at https://exists-with-zero.github.io/training-roi-calculator/, published from `src/` with GitHub Pages. Stories S-1 to S-6 are implemented. S-7 (share or export) and S-8 (compare programs) have acceptance criteria but aren't built.
 
 I directed the work and reviewed everything. Claude Code (Claude Opus 5.5) wrote all the code, tests and documents. I also used Claude on claude.ai (Claude Opus 5.5) to talk through options and review the output. Every decision is recorded, with its reason, in `CLAUDE.md`.
 
@@ -70,6 +70,7 @@ In phase 6, ten more bugs were planted for the six criteria added after QA (AC-6
 - Passed: no console errors, and no requests beyond the app's 8 files. Storage was 0 B.
 - Passed: losses still stand out with Chrome's no-color (achromatopsia) emulation.
 - Passed: a fresh clone from GitHub ran `npm test` and `npm start`.
+- Passed on my iPhone, on the live URL: a digits-only keypad for Number of learners and a decimal keypad for the other four (AC-41).
 - Lighthouse scored accessibility 100 on the start page.
 - Claude also ran the checklist in headless Chrome through the DevTools protocol: 46 of 46 of its checks passed, including one with Chrome's language set to German.
 
@@ -86,7 +87,6 @@ In phase 6, ten more bugs were planted for the six criteria added after QA (AC-6
 - **A screen reader.** VoiceOver wasn't used, so no person has listened to the announcements (AC-44, AC-63) or to how fields read with their errors (AC-43).
 - **The German language setting by hand** (AC-04). It's covered by automated tests and Claude's scripted Chrome run only.
 - **Wi-Fi off** (AC-47). The fresh clone ran with Wi-Fi on. The Network panel showed no requests beyond the app's own files.
-- **The phone keypad** (AC-41). It's to be checked on the live URL. The local server is reachable only from the same computer.
 - **JavaScript off** (D-30) and the **form on a short window** (D-42) weren't checked by hand.
 - **Real users.** No L&D managers or finance approvers have tried it.
 
@@ -101,6 +101,6 @@ In phase 6, ten more bugs were planted for the six criteria added after QA (AC-6
 ## What I'd build next
 
 1. Test with a few real L&D managers and finance approvers.
-2. Finish the checks not done: Safari, Firefox, VoiceOver and a real phone.
+2. Finish the checks not done: Safari, Firefox and VoiceOver.
 3. A completion-rate input, the first answer to the optimistic formulas.
 4. Then the rest of the backlog, in order: ramp-up time, a multi-year view with discounting, sharing or export (S-7), comparing programs (S-8), choosing a currency, other number formats, and saving inputs.

@@ -241,6 +241,7 @@ Implement these exactly as written. Don't add ramp-up, completion rates or disco
   - `.github/workflows/test.yml` runs `npm test` on Node 22 and Node 24 on every push, to any branch.
   - `.github/workflows/pages.yml` runs the tests and then publishes `src/`, and nothing else, to GitHub Pages whenever `main` changes. It can also be started by hand. It's skipped while the repository is private, because Pages needs a public repository on GitHub's free plan.
   - Both use only GitHub's own actions, not npm packages, so the no-dependencies rule still holds.
+  - The live URL is https://exists-with-zero.github.io/training-roi-calculator/. Ahmad made the repository public, set `main` as the default branch and turned on Pages, and W-1 works there (2026-12-05).
   - On Pages the Content-Security-Policy comes only from the meta tag, so `frame-ancestors` doesn't apply there (D-40). The delivery notes say so.
 
 There are no open proposals.
@@ -376,7 +377,7 @@ The user's view, from the phase 4 review: this is the best proof that the tests 
 - **Ahmad's manual checks and UAT (2026-12-04).**
   - Chrome 158.0.8127.38 (arm64, macOS) only. Safari and Firefox weren't tested, and Edge isn't tested separately.
   - The results are in `tests/manual-checks.md` and `docs/uat.md`, recorded as Ahmad gave them.
-  - Not done: AC-04 by hand, AC-43's VoiceOver row, AC-44, AC-63's manual half, D-30 step 2 (JavaScript off) and D-42's short-window step. AC-41's phone keypad is to be checked on the live URL in phase 7.
+  - Not done: AC-04 by hand, AC-43's VoiceOver row, AC-44, AC-63's manual half, D-30 step 2 (JavaScript off) and D-42's short-window step. AC-41's phone keypad passed on Ahmad's iPhone, on the live URL, in phase 7.
   - AC-47's fresh clone ran 559 tests, before the QA rerun's 110 were pushed, with Wi-Fi left on.
   - UAT-1 to UAT-7 passed, all run in Chrome, and Ahmad signed off both roles. UAT-6 used a Chrome Incognito window instead of a second browser.
   - Bugs found: one, the DevTools console errors from the CSP, already fixed in phase 5 (D-41). None in this round.

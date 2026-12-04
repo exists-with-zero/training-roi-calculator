@@ -142,7 +142,7 @@ Expected:
 | | Chrome | Safari | Firefox |
 |---|---|---|---|
 | Result | Pass | | |
-| Phone keypad (say which phone or simulator) | Not done yet, will check on the live URL. | | |
+| Phone keypad (say which phone or simulator) | Pass on my iPhone, digits-only keypad for Number of learners, decimal keypad for the other four. | | |
 
 ## AC-42 Keyboard
 

@@ -11,6 +11,8 @@ Results are exact to the last digit shown, for every valid input. Invalid input 
 
 The roles, jobs and user stories are in `docs/app-roles.md`, `docs/jobs-to-be-done.md` and `docs/user-stories.md`.
 
+**Live version:** https://exists-with-zero.github.io/training-roi-calculator/. It's the same app, published from `src/` with GitHub Pages. To run it on your own computer, follow the steps below.
+
 ## Why I chose this calculator
 
 KnowledgeCity sells training to companies, so the people who buy it are L&D managers. The hardest part of their job usually isn't picking a program: it's getting finance to approve the spend. A generic calculator wouldn't show that I understand KnowledgeCity's customers. A training ROI calculator puts the L&D manager's case in the language finance uses (cost, return and payback), with the working shown so finance can check it. It's also small enough to build properly in the time available, but it has real edge cases, such as money rounding, zero cost and loss-making programs, that test whether the requirements are written well.
